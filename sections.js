@@ -38,13 +38,22 @@ const GOALS = [
   { id: "wedding", wash: "#FCE2EF", ink: "#C11574", amt: 358000, day: 335, years: 3, by: { en: "Nov 2029", hi: "नवंबर 2029" }, title: { en: "Family wedding", hi: "परिवार में शादी" }, line: { en: "The wedding you’ve pictured since they were little.", hi: "वह शादी, जिसका सपना बचपन से देखा।" } },
   { id: "home", wash: "#D5F0FE", ink: "#026AA2", amt: 670000, day: 375, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Own home", hi: "अपना घर" }, line: { en: "The day you open your own front door, together.", hi: "वह दिन, जब आप साथ मिलकर अपना दरवाज़ा खोलें।" } },
 ];
-/* the #moments words on goals.html */
+/* the #moments words on goals.html: one heading for both states (so nothing jumps on a switch), the toggle, and a line under it that
+   changes with the state; the goals line carries the honest part (prices rising, market risk on longer goals). The Hindi is a draft */
 const GSTR = {
-  en: { mLabel: "Small today, big tomorrow", mTitle: "Big goals, a day at a time.", mSub: "Pick a goal and Rupyon shows what to put aside each day. These count only what you put in, with prices rising 6% a year.",
-    by: "by", years: ["year", "years"], put: d => `Put aside <b>${d}</b> a day`, pause: "Pause the goals", play: "Play the goals" },
-  hi: { mLabel: "आज थोड़ा, कल बड़ा", mTitle: "बड़े सपने, एक-एक दिन करके।", mSub: "लक्ष्य चुनिए, Rupyon बताएगा रोज़ कितना अलग रखना है। इसमें सिर्फ़ आपकी जमा रकम गिनी गई है, और हर साल 6% महँगाई।",
-    by: "तक", years: ["साल", "साल"], put: d => `रोज़ <b>${d}</b> अलग रखें`, pause: "लक्ष्य रोकें", play: "लक्ष्य चलाएँ" },
+  en: { mLabel: "Small today, big tomorrow", mTitle: "Money ready for every kind of day.", mSub: "From a sudden bill to a big dream, Rupyon shows what to put aside. Every amount here is only what you put in.",
+    tabs: { goals: "Big goals", everyday: "Everyday" }, tabAria: "Choose what to save for",
+    bridge: { goals: "Same habit, same AutoPay, a bigger amount. These allow for prices rising 6% a year, and longer goals use funds that carry market risk.", everyday: "One habit: start with ₹100 a day, set once with UPI AutoPay." },
+    by: "by", years: ["year", "years"], put: d => `Put aside <b>${d}</b> a day`, putU: (d, u) => `Put aside <b>${d}</b> ${u}`, pause: "Pause the cards", play: "Play the cards" },
+  hi: { mLabel: "आज थोड़ा, कल बड़ा", mTitle: "हर तरह के दिन के लिए, पैसा तैयार।", mSub: "अचानक आए बिल से बड़े सपने तक, Rupyon बताता है कितना अलग रखना है। यहाँ हर रकम सिर्फ़ आपकी जमा है।",
+    tabs: { goals: "बड़े सपने", everyday: "रोज़मर्रा" }, tabAria: "किसके लिए बचाना है, चुनिए",
+    bridge: { goals: "वही आदत, वही AutoPay, बस रकम बड़ी। इनमें हर साल 6% महँगाई जोड़ी गई है, और लंबे लक्ष्यों के फंड में बाज़ार का जोखिम होता है।", everyday: "एक आदत: रोज़ ₹100 से शुरू, UPI AutoPay से बस एक बार सेट करें।" },
+    by: "तक", years: ["साल", "साल"], put: d => `रोज़ <b>${d}</b> अलग रखें`, putU: (d, u) => `${u} <b>${d}</b> अलग रखें`, pause: "कार्ड रोकें", play: "कार्ड चलाएँ" },
 };
+/* the everyday state: the story cards, minus the cycle (a planned buy, not a surprise); school fees match the hero's ₹1,500 exactly */
+const EVERYDAY = ["need-school-bag", "need-gas-cylinder", "need-medicine", "need-festive-clothes", "need-sewing-machine"].map(a => ({ ...MOMENTS.find(m => m.art === a) }));
+Object.assign(EVERYDAY[0], { amt: 1500, n: 15, line: { en: "No borrowing, no asking.", hi: "न उधार, न किसी से माँगना।" } });
+Object.assign(EVERYDAY[1], { line: { en: "Ran out today. Money already set aside.", hi: "आज ख़त्म हुआ, पैसे पहले से अलग हैं।" } });
 const WHO = { en: { maa: "Maa", bahu: "Bahu", self: "Herself" }, hi: { maa: "माँ", bahu: "बहू", self: "अपने लिए" } };
 const UNIT = { en: { day: ["a day", "days"], week: ["a week", "weeks"], month: ["a month", "months"] }, hi: { day: ["रोज़", "दिन"], week: ["हर हफ़्ते", "हफ़्ते"], month: ["हर महीने", "महीने"] } };
 const MSTR = { en: { rdy: "ready", bank: "Goes to her own bank account" }, hi: { rdy: "तैयार", bank: "सीधे अपने बैंक खाते में" } };
@@ -101,11 +110,22 @@ let lanePaused = false;
 const PLAY_ICON = '<path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/>', PAUSE_ICON = '<path d="M4 2.5h2v9H4zM8 2.5h2v9H8z" fill="currentColor"/>';
 function goalLanes() {
   const w = GSTR[lang];
-  const set = LIST.map((g, i) => goalCard(g, i)).join(""), copy = LIST.map((g, i) => goalCard(g, i, ' aria-hidden="true" inert')).join("");
-  return `<div class="lane"><div class="track">${set}${copy}</div></div>`
+  const set = LIST.map((g, i) => card(g, i)).join(""), copy = LIST.map((g, i) => card(g, i, ' aria-hidden="true" inert')).join("");
+  return `<div class="lane"><div class="track" style="--dur:${LIST.length * 10.4}s">${set}${copy}</div></div>`
     + `<button type="button" class="lane-pause" aria-pressed="${lanePaused}" aria-label="${lanePaused ? w.play : w.pause}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${lanePaused ? PLAY_ICON : PAUSE_ICON}</svg></button>`;
 }
-const card = (m, i, attrs) => goalsMode ? goalCard(m, i, attrs) : momentCard(m, i, attrs);
+/* an everyday card on goals.html: the goal card's anatomy, so the two states are one family, in the brand's orange (goals wear their own
+   colours): the need's art, title and line, the amount and when it is due, one mark per payment it took, and the ask */
+function everydayCard(m, i, attrs = "") {
+  const w = GSTR[lang], u = UNIT[lang][m.unit], took = `${m.n} ${u[1]}`;
+  return `<article class="moment goal everyday"${attrs} data-i="${i}" style="--wash:var(--brand-100);--goal:var(--brand-700)"><div class="art"><img src="${ART}${m.art}.png" alt="" loading="lazy" width="512" height="512"></div>
+    <h3 class="mtitle">${m.title[lang]}</h3><p class="mline">${m.line[lang]}</p>
+    <p class="mamt"><span class="amt">${rupee(m.amt)}</span><span class="rdy">${m.due[lang]}</span></p>
+    <div class="hz"><span class="hzbar" role="img" aria-label="${took}">${Array.from({ length: m.n }, () => '<i class="on"></i>').join("")}</span><span class="hzt">${took}</span></div>
+    <p class="put">${w.putU(rupee(m.per), u[0])}</p></article>`;
+}
+let gTab = "goals";
+const card = (m, i, attrs) => !goalsMode ? momentCard(m, i, attrs) : gTab === "goals" ? goalCard(m, i, attrs) : everydayCard(m, i, attrs);
 let active = 0, auto = 0, wired = false;
 const cardsOf = () => [...$("moment-list").children];
 function markDots() { [...$("mdots").children].forEach((b, i) => { if (i === active) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
@@ -140,8 +160,15 @@ function renderMoments() {
   dots.toggleAttribute("aria-hidden", !fan); if (!fan) dots.setAttribute("aria-hidden", "true");
   if (fan) layoutFan();
   else { active = nearestCard(); markDots(); }
-  if (goalsMode) { list.classList.toggle("paused", lanePaused); rv(list.querySelectorAll(".lane"), momentsShown); }
+  if (goalsMode) { list.classList.toggle("paused", lanePaused); rv(list.querySelectorAll(".lane"), momentsShown); labelToggle(); }
   else if (!fan) rv(list.children, momentsShown);
+}
+/* the toggle's words and state (it is built in wireMoments); t is the state being shown, which leads gTab by a beat while the row swaps */
+function labelToggle(t = gTab) {
+  const box = document.querySelector(".mtoggle"); if (!box) return; const w = GSTR[lang];
+  box.querySelector(".mtabs").setAttribute("aria-label", w.tabAria); box.dataset.on = t;
+  box.querySelectorAll("[role=tab]").forEach(b => { const on = b.dataset.tab === t; b.textContent = w.tabs[b.dataset.tab]; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+  $("mbridge").textContent = w.bridge[t]; $("moment-list").setAttribute("aria-labelledby", "mtab-" + t);
 }
 function wireMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list || wired) return; wired = true;
@@ -158,6 +185,20 @@ function wireMoments() {
     const sec = $("moments"), bleed = () => { const a = sec.getBoundingClientRect(), b = list.parentElement.getBoundingClientRect();
       list.style.setProperty("--bl", Math.round(b.left - a.left) + "px"); list.style.setProperty("--br", Math.round(a.right - b.right) + "px"); };
     bleed(); if ("ResizeObserver" in window) new ResizeObserver(bleed).observe(sec);
+    /* the toggle, Big goals | Everyday, between the heading and the row: a tablist whose panel is the row. Arrows, Home and End move and
+       switch at once. A switch fades the row out (160ms), swaps the cards, and fades the new set in from its first card (300ms); only the
+       latest of quick switches lands. Under reduced motion it swaps at once */
+    const box = document.createElement("div"); box.className = "mtoggle";
+    box.innerHTML = `<div class="mtabs" role="tablist"><span class="mthumb" aria-hidden="true"></span>${["goals", "everyday"].map(t => `<button type="button" role="tab" id="mtab-${t}" data-tab="${t}" aria-controls="moment-list"></button>`).join("")}</div><p class="mbridge" id="mbridge"></p>`;
+    list.before(box);
+    list.setAttribute("role", "tabpanel");
+    const tabs = [...box.querySelectorAll("[role=tab]")]; let token = 0;
+    const show = t => { if (t === gTab) return; const my = ++token;
+      const swap = () => { if (my !== token) return; gTab = t; LIST = t === "goals" ? GOALS : EVERYDAY; renderMoments(); void list.offsetWidth; list.classList.remove("swap"); };
+      labelToggle(t); if (reduce.matches) { swap(); return; } list.classList.add("swap"); setTimeout(swap, 160); };
+    tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+    box.querySelector(".mtabs").addEventListener("keydown", e => { const k = tabs.indexOf(document.activeElement), n = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (k < 0 || n === undefined) return; e.preventDefault(); const b = tabs[(n + tabs.length) % tabs.length]; b.focus(); show(b.dataset.tab); });
     return;
   }
   if (fan) {

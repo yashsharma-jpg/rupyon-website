@@ -230,11 +230,12 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
    own and fading at both ends. The row is a grid and every card's parts sit on its rows (subgrid), so titles, amounts, timelines and the
    daily ask line up across the cards whatever the text length. Each card: the app's arch-tile scene, the title and its line, what the goal
    costs then, its horizon on a five-year scale, and the daily ask, all in the goal's own colour */
-.moments.moments--goals { position: relative; display: block; overflow: visible; margin: 0 calc(var(--br, var(--gutter)) * -1) 0 calc(var(--bl, var(--gutter)) * -1); padding: 0 0 56px; } /* --bl, --br: set by sections.js */
+.moments.moments--goals { position: relative; display: block; overflow: visible; margin: 0 calc(var(--br, var(--gutter)) * -1) 0 calc(var(--bl, var(--gutter)) * -1); padding: 0 0 60px; } /* --bl, --br: set by sections.js */
 .moments--goals + .mdots { display: none; }
 .lane { overflow: hidden; padding: 8px 0 8px var(--bl, var(--gutter));
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
-.track { display: grid; grid-auto-flow: column; grid-auto-columns: 296px; grid-template-rows: repeat(6, auto); width: max-content; animation: lane-left 52s linear infinite; }
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--bl, 40px), #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--bl, 40px), #000 calc(100% - 40px), transparent);
+  transition: opacity .3s var(--ease-out), translate .3s var(--ease-out), transform .6s var(--ease-out); } /* the left fade spans the margin, so the first card starts at full strength */
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: 296px; grid-template-rows: repeat(6, auto); width: max-content; animation: lane-left var(--dur, 52s) linear infinite; } /* --dur: about 10s a card, set by sections.js */
 @keyframes lane-left { to { transform: translateX(-50%); } }
 .moments--goals.paused .track, .moments--goals.held .track, .moments--goals.off .track, .moments--goals:focus-within .track { animation-play-state: paused; }
 @media (hover: hover) and (pointer: fine) { .moments--goals:hover .track { animation-play-state: paused; } }
@@ -254,14 +255,34 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
 .hzt { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .put { align-self: end; justify-self: start; margin-top: 16px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
 .put b { font-weight: 700; color: var(--goal); }
-/* the pause button: 40px to tap, under the row at its right, in line with the page's edge */
-.lane-pause { position: absolute; right: var(--br, var(--gutter)); bottom: 0; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--brand-100); border-radius: 50%;
+/* the pause button: 44px to tap, under the row at its right, in line with the page's edge */
+.lane-pause { position: absolute; right: var(--br, var(--gutter)); bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--brand-100); border-radius: 50%;
   background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 6px 16px -8px rgba(26, 19, 16, .3); }
 .lane-pause:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
 @media (min-width: 900px) { .track { grid-auto-columns: 316px; } }
+/* everyday cards (the toggle's second state): the need's object art, contained on the brand wash, with the floor shadow the story cards use */
+.moment.goal.everyday .art img { width: auto; height: 78%; max-width: 72%; object-fit: contain; }
+.moment.goal.everyday .art::after { display: block; }
+.moment.goal.everyday .art { display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 100%, var(--brand-100), var(--brand-50) 70%); }
+.moment.goal.everyday .hzbar i { min-width: 0; }
+/* the toggle, Big goals | Everyday: the nav language toggle's look (white track, ink thumb that slides), 44px to tap, then the line that
+   changes with the state. Between the heading and the row, 24px above the row */
+.mtoggle { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: calc(24px - var(--head-gap)); }
+.mtabs { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--brand-100); box-shadow: 0 1px 2px rgba(26, 19, 16, .06); }
+.mthumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--ink); transition: transform .28s var(--ease-out); }
+.mtoggle[data-on="everyday"] .mthumb { transform: translateX(100%); }
+.mtabs button { position: relative; min-width: 128px; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 15px var(--f-body); cursor: pointer; transition: color .2s ease; }
+:root[lang="hi"] .mtabs button { font-family: var(--f-deva); }
+.mtabs button[aria-selected="true"] { color: #fff; }
+.mtabs button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.mbridge { max-width: 40rem; font-size: 14px; line-height: 20px; color: var(--ink-3); }
+@media (max-width: 479px) { .mtoggle { align-items: stretch; } .mtabs button { min-width: 0; } }
+/* a switch: the row fades and drops 8px out (160ms), the cards swap, and the new set fades in from its first card (300ms) */
+.moments--goals.swap .lane { opacity: 0; translate: 0 8px; transition-duration: .16s; }
 /* reduced motion: the row stands still, the copies go, and it scrolls by hand */
 @media (prefers-reduced-motion: reduce) {
   .track { animation: none; }
   .lane { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline-start: var(--bl, var(--gutter)); scrollbar-width: none; }
   .lane-pause, .moment.goal[aria-hidden="true"] { display: none; }
+  .mthumb, .mtabs button { transition: none; }
 }
