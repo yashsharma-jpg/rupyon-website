@@ -46,13 +46,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); out
 }
 .risk { font-size: 11px; line-height: 1.5; color: var(--ink-3); }
 
-/* ---------- nav: transparent over the hero, a calm frosted bar once the sections begin (.is-solid, set by sections.js) ---------- */
-.nav { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--gutter) 12px; pointer-events: none; border-bottom: 1px solid transparent; }
-.nav > * { pointer-events: auto; }
+/* ---------- nav: always a frosted bar, so the hero never shows through it sharp; lighter over the hero, a touch more solid with a hairline
+   once the sections begin (.is-solid, set by sections.js) ---------- */
+.nav { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--gutter) 12px; border-bottom: 1px solid transparent;
+  background-color: rgba(253, 245, 233, .6); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
 .nav, .masthead { transition: background-color .2s ease-out, border-color .2s ease-out, -webkit-backdrop-filter .2s ease-out, backdrop-filter .2s ease-out; }
-.nav.is-solid, .masthead.is-solid { background-color: rgba(253, 245, 233, .82); border-bottom-color: var(--brand-100); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); }
-.nav.is-solid { pointer-events: auto; }
-@media (prefers-reduced-transparency: reduce) { .nav.is-solid, .masthead.is-solid { background-color: var(--canvas); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.nav.is-solid, .masthead.is-solid { background-color: rgba(253, 245, 233, .82); border-bottom-color: var(--brand-100); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+@media (prefers-reduced-transparency: reduce) { .nav, .nav.is-solid, .masthead.is-solid { background-color: var(--canvas); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font: 600 22px var(--f-head); letter-spacing: -0.02em; }
 .logo .wordmark { display: block; width: auto; height: 26px; }
 .nav-right { display: flex; align-items: center; gap: 8px; }
@@ -226,33 +226,52 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
   .moments--fan .moment, .moments--fan .moment > * { transition: opacity .2s ease; }
 }
 
-/* goal cards (goals.html, RupyonSections.init({ moments: "goals" }), which adds .moments--goals). Every card's parts sit on one shared grid
-   (subgrid), so titles, amounts, timelines and the daily ask line up across the row whatever the text length. A snap row up to 1199px,
-   all five side by side from 1200px. The goal's own colour marks its amount, its timeline and its ask */
-.moments--goals { grid-template-rows: repeat(6, auto); row-gap: 0; }
-.moments--goals .moment.goal { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; padding: 12px 16px 16px; }
-.moment.goal .art { aspect-ratio: 5 / 4; margin: 0 -4px 16px; background: var(--wash); }
+/* goal cards (goals.html, RupyonSections.init({ moments: "goals" }), which adds .moments--goals): compact cards that drift up on their own
+   inside a window that fades at its top and bottom. One lane on a phone; two from 900px, the second going the other way; from 1100px the
+   heading sits beside them. Each card: the app's arch-tile scene, the title and its line, what the goal costs then, its horizon on a
+   five-year scale, and the daily ask, all in the goal's own colour */
+.moments.moments--goals { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; height: 560px; overflow: hidden; margin: 0; padding: 0; }
+.moments--goals + .mdots { display: none; }
+.lane { min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+.lane--down { display: none; }
+.track { display: flex; flex-direction: column; animation: lane-up 52s linear infinite; }
+.lane--down .track { animation-duration: 60s; animation-direction: reverse; }
+@keyframes lane-up { to { transform: translateY(-50%); } }
+.moments--goals.paused .track, .moments--goals.held .track, .moments--goals.off .track, .moments--goals:focus-within .track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .moments--goals:hover .track { animation-play-state: paused; } }
+.moment.goal { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "art title" "art line" "amt amt" "hz hz" "put put"; grid-template-rows: auto 1fr; column-gap: 14px;
+  margin-bottom: 16px; padding: 12px 14px 14px; scroll-snap-align: none; }
+.moment.goal .art { grid-area: art; width: 96px; aspect-ratio: 4 / 5; background: var(--wash); border-radius: 12px; }
 .moment.goal .art::after { display: none; }
-.moment.goal .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 80%; } /* the tiles' people stand low in the frame */
-.moment.goal .mtitle { align-self: start; }
-.moment.goal .mline { align-self: start; margin-top: 4px; }
-.moment.goal .mamt { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 16px; }
-.moment.goal .amt { color: var(--goal); }
+.moment.goal .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 78%; } /* the tiles' people stand low in the frame */
+.moment.goal .mtitle { grid-area: title; align-self: end; margin-top: 2px; }
+.moment.goal .mline { grid-area: line; align-self: start; margin-top: 4px; font-size: 14px; line-height: 20px; }
+:root[lang="hi"] .moment.goal .mline { line-height: 22px; }
+.moment.goal .mamt { grid-area: amt; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-top: 14px; }
+.moment.goal .amt { font-size: 30px; color: var(--goal); }
 .moment.goal .rdy { color: var(--ink-2); font-weight: 500; }
-.hz { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.hz { grid-area: hz; display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .hzbar { flex: 1; display: flex; gap: 3px; height: 8px; }
-.hzbar i { flex: 1; border-radius: 3px; background: var(--wash); transition: background-color .3s ease; transition-delay: calc(var(--j) * 60ms); }
-.moment.goal.in .hzbar i.on, .moments--goals:not(:has(.rv)) .hzbar i.on { background: var(--goal); }
+.hzbar i { flex: 1; border-radius: 3px; background: var(--wash); }
+.hzbar i.on { background: var(--goal); }
 .hzt { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.put { align-self: end; justify-self: start; margin-top: 16px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
+.put { grid-area: put; justify-self: start; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
 .put b { font-weight: 700; color: var(--goal); }
+/* the pause button: 40px to tap, in the bottom corner, outside the lanes' fade */
+.lane-pause { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--brand-100); border-radius: 50%;
+  background: rgba(255, 255, 255, .92); color: var(--ink); cursor: pointer; box-shadow: 0 6px 16px -8px rgba(26, 19, 16, .3); }
+.lane-pause:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
 @media (min-width: 900px) {
-  .moments.moments--goals { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 300px; gap: 0 16px; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-  .moments--goals + .mdots { display: flex; }
+  .moments.moments--goals { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 620px; }
+  .lane--down { display: block; }
 }
-@media (min-width: 1200px) {
-  .moments.moments--goals { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; margin-inline: 0; padding-inline: 0; }
-  .moments--goals + .mdots { display: none; }
-  .moments--goals .moment.goal { padding: 10px 14px 14px; }
-  .moments--goals .amt { font-size: 30px; }
+@media (min-width: 1100px) {
+  #moments .sec-in:has(> .moments--goals) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 64px; }
+}
+/* reduced motion: the lanes stand still, the copies go, and the first lane scrolls by hand */
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .moments.moments--goals { grid-template-columns: minmax(0, 1fr); }
+  .lane { overflow-y: auto; }
+  .lane--down, .lane-pause, .moment.goal[aria-hidden="true"] { display: none; }
 }

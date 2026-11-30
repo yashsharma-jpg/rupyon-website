@@ -41,9 +41,9 @@ const GOALS = [
 /* the #moments words on goals.html */
 const GSTR = {
   en: { mLabel: "Small today, big tomorrow", mTitle: "Big goals, a day at a time.", mSub: "Pick a goal and Rupyon shows what to put aside each day. These count only what you put in, with prices rising 6% a year.",
-    by: "by", years: ["year", "years"], put: d => `Put aside <b>${d}</b> a day` },
+    by: "by", years: ["year", "years"], put: d => `Put aside <b>${d}</b> a day`, pause: "Pause the goals", play: "Play the goals" },
   hi: { mLabel: "आज थोड़ा, कल बड़ा", mTitle: "बड़े सपने, एक-एक दिन करके।", mSub: "लक्ष्य चुनिए, Rupyon बताएगा रोज़ कितना अलग रखना है। इसमें सिर्फ़ आपकी जमा रकम गिनी गई है, और हर साल 6% महँगाई।",
-    by: "तक", years: ["साल", "साल"], put: d => `रोज़ <b>${d}</b> अलग रखें` },
+    by: "तक", years: ["साल", "साल"], put: d => `रोज़ <b>${d}</b> अलग रखें`, pause: "लक्ष्य रोकें", play: "लक्ष्य चलाएँ" },
 };
 const WHO = { en: { maa: "Maa", bahu: "Bahu", self: "Herself" }, hi: { maa: "माँ", bahu: "बहू", self: "अपने लिए" } };
 const UNIT = { en: { day: ["a day", "days"], week: ["a week", "weeks"], month: ["a month", "months"] }, hi: { day: ["रोज़", "दिन"], week: ["हर हफ़्ते", "हफ़्ते"], month: ["हर महीने", "महीने"] } };
@@ -65,7 +65,7 @@ const rvIO = reduce.matches || !("IntersectionObserver" in window) ? null : new 
   /* a row you swipe (the moments, the protection cards) shows all its cards together, so none fades in mid-swipe */
   const grp = p && p.scrollWidth > p.clientWidth + 1 && !el.matches(".sec-head > *") ? [...p.children] : [el];
   grp.forEach(x => { x.classList.add("in"); rvIO.unobserve(x); });
-  if (el.matches(".moment, .moments")) momentsShown = true;
+  if (el.matches(".moment, .moments, .lane")) momentsShown = true;
 }), { rootMargin: "0px 0px -12% 0px" });
 function rv(els, done) {
   if (!rvIO) return;
@@ -81,10 +81,10 @@ function momentCard(m, i, attrs) {
     <div class="bar" role="img" aria-label="${b}">${Array.from({ length: m.n }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div><p class="build">${b}</p></div>
     <p class="bank">${BANK_ICON}${MSTR[lang].bank}</p></article>`;
 }
-/* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, how long it takes (on a five-year scale, so the row
-   compares at a glance) and what it takes a day. Its parts are the card's direct children: the row lines them up across cards (sections.css) */
+/* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, how long it takes (on a five-year scale, so the cards
+   compare at a glance) and what it takes a day. The cards drift upward on their own in lanes (goalLanes below) */
 const HORIZON = 5;
-function goalCard(g, i, attrs) {
+function goalCard(g, i, attrs = "") {
   const w = GSTR[lang], yrs = `${g.years} ${w.years[g.years === 1 ? 0 : 1]}`;
   const by = lang === "hi" ? `${g.by.hi} ${w.by}` : `${w.by} ${g.by.en}`;
   return `<article class="moment goal"${attrs || ""} data-i="${i}" style="--wash:${g.wash};--goal:${g.ink}"><div class="art"><img src="assets/goals/goal-${g.id}.webp" alt="" loading="lazy" width="456" height="600"></div>
@@ -92,6 +92,19 @@ function goalCard(g, i, attrs) {
     <p class="mamt"><span class="amt">${rupee(g.amt)}</span><span class="rdy">${by}</span></p>
     <div class="hz"><span class="hzbar" role="img" aria-label="${yrs}">${Array.from({ length: HORIZON }, (_, j) => `<i class="${j < g.years ? "on" : ""}" style="--j:${j}"></i>`).join("")}</span><span class="hzt">${yrs}</span></div>
     <p class="put">${w.put(rupee(g.day))}</p></article>`;
+}
+/* the goals drift up on their own, a slow constant crawl (CSS, off the main thread): one lane on a phone, two from 900px going opposite ways,
+   each starting from a different goal. Each lane holds its cards twice, the copy hidden from screen readers, so it loops without a seam.
+   Hover, touch or focus pause it, as does the pause button, and it stops off-screen. Under reduced motion it stands still and scrolls by hand */
+const LANES = [[0, 1, 2, 3, 4], [3, 4, 0, 1, 2]];
+let lanePaused = false;
+const PLAY_ICON = '<path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/>', PAUSE_ICON = '<path d="M4 2.5h2v9H4zM8 2.5h2v9H8z" fill="currentColor"/>';
+function goalLanes() {
+  const set = order => order.map(i => goalCard(LIST[i], i)).join("");
+  const copy = order => order.map(i => goalCard(LIST[i], i, ' aria-hidden="true" inert')).join("");
+  const w = GSTR[lang];
+  return LANES.map((o, k) => `<div class="lane${k ? " lane--down" : ""}"${k ? ' aria-hidden="true"' : ""}><div class="track">${k ? copy(o) : set(o)}${copy(o)}</div></div>`).join("")
+    + `<button type="button" class="lane-pause" aria-pressed="${lanePaused}" aria-label="${lanePaused ? w.play : w.pause}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${lanePaused ? PLAY_ICON : PAUSE_ICON}</svg></button>`;
 }
 const card = (m, i, attrs) => goalsMode ? goalCard(m, i, attrs) : momentCard(m, i, attrs);
 let active = 0, auto = 0, wired = false;
@@ -123,15 +136,27 @@ function pick(i) {
 function restart() { clearInterval(auto); if (fan && !reduce.matches && $("moment-list").classList.contains("open")) auto = setInterval(() => { active = (active + 1) % LIST.length; layoutFan(); }, 3200); }
 function renderMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list) return;
-  list.innerHTML = LIST.map((m, i) => card(m, i, fan ? ' tabindex="0"' : "")).join("");
+  list.innerHTML = goalsMode ? goalLanes() : LIST.map((m, i) => card(m, i, fan ? ' tabindex="0"' : "")).join("");
   dots.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-label="${m.title[lang]}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
   dots.toggleAttribute("aria-hidden", !fan); if (!fan) dots.setAttribute("aria-hidden", "true");
   if (fan) layoutFan();
   else { active = nearestCard(); markDots(); }
-  if (!fan) rv(list.children, momentsShown);
+  if (goalsMode) { list.classList.toggle("paused", lanePaused); rv(list.querySelectorAll(".lane"), momentsShown); }
+  else if (!fan) rv(list.children, momentsShown);
 }
 function wireMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list || wired) return; wired = true;
+  if (goalsMode) {
+    list.removeAttribute("tabindex");
+    /* pause freezes the lanes where they are: only the class and the button change, the cards are not redrawn */
+    list.addEventListener("click", e => { const b = e.target.closest(".lane-pause"); if (!b) return; lanePaused = !lanePaused;
+      list.classList.toggle("paused", lanePaused); b.setAttribute("aria-pressed", String(lanePaused)); b.setAttribute("aria-label", lanePaused ? GSTR[lang].play : GSTR[lang].pause);
+      b.querySelector("svg").innerHTML = lanePaused ? PLAY_ICON : PAUSE_ICON; });
+    const hold = v => () => list.classList.toggle("held", v);
+    list.addEventListener("touchstart", hold(true), { passive: true }); list.addEventListener("touchend", hold(false)); list.addEventListener("touchcancel", hold(false));
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => list.classList.toggle("off", !es[es.length - 1].isIntersecting)).observe(list);
+    return;
+  }
   if (fan) {
     list.classList.add("moments--fan"); list.removeAttribute("tabindex"); list.removeAttribute("role");
     list.addEventListener("click", e => { const c = e.target.closest(".moment"); if (c) pick(+c.dataset.i); });
