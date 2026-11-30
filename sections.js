@@ -1,5 +1,5 @@
 /* Rupyon sections: the words, moments, calculator, protection carousel, reveals, nav state and smooth anchors shared by every version of the site.
-   A page calls RupyonSections.init({ fan }) once, then RupyonSections.setLang(l) whenever it changes language, and RupyonSections.goTo(hash) for hash jumps. */
+   A page calls RupyonSections.init({ fan, moments }) once (moments: "goals" swaps the story cards for the goal cards, goals.html), then RupyonSections.setLang(l) whenever it changes language, and RupyonSections.goTo(hash) for hash jumps. */
 window.RupyonSections = (() => {
 let lang = "en";
 /* ---------- words, in English and Hindi. The Hindi is a draft for native review ---------- */
@@ -28,6 +28,22 @@ const MOMENTS = [
   { who: "maa", art: "need-bicycle", amt: 4800, per: 800, unit: "month", n: 6, title: { en: "A cycle for school", hi: "स्कूल की साइकिल" }, due: { en: "New term", hi: "नया सत्र" }, line: { en: "No more long walk to school.", hi: "अब स्कूल तक पैदल नहीं।" } },
   { who: "self", art: "need-sewing-machine", amt: 6000, per: 1000, unit: "month", n: 6, title: { en: "A sewing machine", hi: "सिलाई मशीन" }, due: { en: "For herself", hi: "अपने लिए" }, line: { en: "Her own work on her own machine.", hi: "अपना काम, अपनी मशीन।" } },
 ];
+/* the goals, as the app has them (Rupyon-UI src/mocks/explore.ts: price today and years), planned by its goal maths (src/app/goals/plan/goal-maths.ts):
+   prices rise 6% a year, then the cost later is divided over the days left, plain saving with no returns. Planned from Nov 2026. */
+const GOALS = [
+  { id: "emergency", wash: "#CEE1FD", ink: "#175CD3", amt: 64000, day: 180, years: 1, by: { en: "Nov 2027", hi: "नवंबर 2027" }, title: { en: "Backup fund", hi: "बैकअप फंड" }, short: { en: "For a rainy day", hi: "बुरे वक़्त के लिए" }, line: { en: "So a bad month never turns into a bad year.", hi: "ताकि एक बुरा महीना, बुरा साल न बने।" } },
+  { id: "education", wash: "#D6DDFD", ink: "#3538CD", amt: 201000, day: 115, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Child’s education", hi: "बच्चों की पढ़ाई" }, short: { en: "College", hi: "कॉलेज" }, line: { en: "For the day they walk out of college into their own life.", hi: "उस दिन के लिए, जब वे कॉलेज से अपनी ज़िंदगी में कदम रखें।" } },
+  { id: "wedding", wash: "#FCE2EF", ink: "#C11574", amt: 358000, day: 335, years: 3, by: { en: "Nov 2029", hi: "नवंबर 2029" }, title: { en: "Family wedding", hi: "परिवार में शादी" }, short: { en: "Wedding", hi: "शादी" }, line: { en: "The wedding you’ve pictured since they were little.", hi: "वह शादी, जिसका सपना बचपन से देखा।" } },
+  { id: "bike", wash: "#D3F9E4", ink: "#087443", amt: 102000, day: 145, years: 2, by: { en: "Nov 2028", hi: "नवंबर 2028" }, title: { en: "New vehicle", hi: "नई गाड़ी" }, short: { en: "Vehicle", hi: "गाड़ी" }, line: { en: "That first ride together, on wheels that are yours.", hi: "पहली सवारी साथ में, अपनी गाड़ी पर।" } },
+  { id: "home", wash: "#D5F0FE", ink: "#026AA2", amt: 670000, day: 375, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Own home", hi: "अपना घर" }, short: { en: "Home", hi: "घर" }, line: { en: "The day you open your own front door, together.", hi: "वह दिन, जब आप साथ मिलकर अपना दरवाज़ा खोलें।" } },
+];
+/* the #moments words on goals.html */
+const GSTR = {
+  en: { mLabel: "Small today, big tomorrow", mTitle: "Big goals, a day at a time.", mSub: "Pick a goal and Rupyon shows what to put aside each day. These count only what you put in, with prices rising 6% a year.",
+    by: "by", aDay: "a day", years: ["year", "years"], bank: "No lock-in, and always in her name" },
+  hi: { mLabel: "आज थोड़ा, कल बड़ा", mTitle: "बड़े सपने, एक-एक दिन करके।", mSub: "लक्ष्य चुनिए, Rupyon बताएगा रोज़ कितना अलग रखना है। इसमें सिर्फ़ आपकी जमा रकम गिनी गई है, और हर साल 6% महँगाई।",
+    by: "तक", aDay: "रोज़", years: ["साल", "साल"], bank: "कोई लॉक-इन नहीं, और हमेशा उसके नाम पर" },
+};
 const WHO = { en: { maa: "Maa", bahu: "Bahu", self: "Herself" }, hi: { maa: "माँ", bahu: "बहू", self: "अपने लिए" } };
 const UNIT = { en: { day: ["a day", "days"], week: ["a week", "weeks"], month: ["a month", "months"] }, hi: { day: ["रोज़", "दिन"], week: ["हर हफ़्ते", "हफ़्ते"], month: ["हर महीने", "महीने"] } };
 const MSTR = { en: { rdy: "ready", bank: "Goes to her own bank account" }, hi: { rdy: "तैयार", bank: "सीधे अपने बैंक खाते में" } };
@@ -37,7 +53,7 @@ const ART = "assets/dabba/";
 const BANK_ICON = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 7l7-4 7 4M3.5 7.5v5M7 7.5v5M11 7.5v5M14.5 7.5v5M2 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-let fan = false, started = false;
+let fan = false, started = false, LIST = MOMENTS, goalsMode = false;
 
 /* ---------- reveals: one system. Heads, cards and the calculator enter with opacity 0 and 24px down, once, 12% inside the screen,
    staggered 60ms and capped at four items. Under reduced motion nothing is hidden at all. ---------- */
@@ -64,11 +80,23 @@ function momentCard(m, i, attrs) {
     <div class="bar" role="img" aria-label="${b}">${Array.from({ length: m.n }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div><p class="build">${b}</p></div>
     <p class="bank">${BANK_ICON}${MSTR[lang].bank}</p></article>`;
 }
+/* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, and what it takes a day */
+function goalCard(g, i, attrs) {
+  const w = GSTR[lang], yrs = `${g.years} ${w.years[g.years === 1 ? 0 : 1]}`;
+  const build = lang === "hi" ? `${w.aDay} ${rupee(g.day)}, ${yrs} तक` : `${rupee(g.day)} ${w.aDay} for ${yrs}`;
+  const by = lang === "hi" ? `${g.by.hi} ${w.by}` : `${w.by} ${g.by.en}`;
+  return `<article class="moment goal"${attrs || ""} data-i="${i}" style="--wash:${g.wash};--goal:${g.ink}"><div class="art"><span class="who">${g.short[lang]}</span><span class="due">${yrs}</span><img src="assets/goals/goal-${g.id}.webp" alt="" loading="lazy" width="456" height="600"></div>
+    <div class="mbody"><h3 class="mtitle">${g.title[lang]}</h3><p class="mline">${g.line[lang]}</p>
+    <div class="mamt"><span class="amt">${rupee(g.amt)}</span><span class="rdy">${by}</span></div>
+    <div class="bar" role="img" aria-label="${build}">${Array.from({ length: g.years * 4 }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div><p class="build">${build}</p></div>
+    <p class="bank">${BANK_ICON}${w.bank}</p></article>`;
+}
+const card = (m, i, attrs) => goalsMode ? goalCard(m, i, attrs) : momentCard(m, i, attrs);
 let active = 0, auto = 0, wired = false;
 const cardsOf = () => [...$("moment-list").children];
 function markDots() { [...$("mdots").children].forEach((b, i) => { if (i === active) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }
 function layoutFan() {
-  const n = MOMENTS.length;
+  const n = LIST.length;
   cardsOf().forEach((c, i) => {
     let k = i - active; if (k > n / 2) k -= n; if (k < -n / 2) k += n;
     c.style.setProperty("--k", k); c.style.setProperty("--ak", Math.abs(k)); c.style.zIndex = 10 - Math.abs(k);
@@ -87,11 +115,11 @@ function pick(i) {
   const list = $("moment-list"), c = cardsOf()[i], lr = list.getBoundingClientRect(), r = c.getBoundingClientRect();
   list.scrollTo({ left: list.scrollLeft + r.left - lr.left - (lr.width - r.width) / 2, behavior: reduce.matches ? "auto" : "smooth" });
 }
-function restart() { clearInterval(auto); if (fan && !reduce.matches && $("moment-list").classList.contains("open")) auto = setInterval(() => { active = (active + 1) % MOMENTS.length; layoutFan(); }, 3200); }
+function restart() { clearInterval(auto); if (fan && !reduce.matches && $("moment-list").classList.contains("open")) auto = setInterval(() => { active = (active + 1) % LIST.length; layoutFan(); }, 3200); }
 function renderMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list) return;
-  list.innerHTML = MOMENTS.map((m, i) => momentCard(m, i, fan ? ' tabindex="0"' : "")).join("");
-  dots.innerHTML = MOMENTS.map((m, i) => `<button type="button" data-i="${i}" aria-label="${m.title[lang]}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
+  list.innerHTML = LIST.map((m, i) => card(m, i, fan ? ' tabindex="0"' : "")).join("");
+  dots.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-label="${m.title[lang]}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
   dots.toggleAttribute("aria-hidden", !fan); if (!fan) dots.setAttribute("aria-hidden", "true");
   if (fan) layoutFan();
   else { active = nearestCard(); markDots(); }
@@ -102,13 +130,13 @@ function wireMoments() {
   if (fan) {
     list.classList.add("moments--fan"); list.removeAttribute("tabindex"); list.removeAttribute("role");
     list.addEventListener("click", e => { const c = e.target.closest(".moment"); if (c) pick(+c.dataset.i); });
-    list.addEventListener("keydown", e => { const c = e.target.closest(".moment"), n = MOMENTS.length; if (!c) return;
+    list.addEventListener("keydown", e => { const c = e.target.closest(".moment"), n = LIST.length; if (!c) return;
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(+c.dataset.i); } else if (e.key === "ArrowRight") pick((active + 1) % n); else if (e.key === "ArrowLeft") pick((active + n - 1) % n); });
     list.addEventListener("pointerenter", () => clearInterval(auto)); list.addEventListener("pointerleave", restart);
     list.addEventListener("focusin", () => clearInterval(auto)); list.addEventListener("focusout", restart);
     let sx = null, moved = false;
     list.addEventListener("pointerdown", e => { sx = e.clientX; moved = false; });
-    list.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { moved = true; pick((active + (dx < 0 ? 1 : MOMENTS.length - 1)) % MOMENTS.length); } });
+    list.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { moved = true; pick((active + (dx < 0 ? 1 : LIST.length - 1)) % LIST.length); } });
     list.addEventListener("click", e => { if (moved) { e.stopPropagation(); moved = false; } }, true);
     /* the fan opens when it arrives and shuffles every few seconds; it folds shut when you scroll back above it */
     if ("IntersectionObserver" in window && !reduce.matches) new IntersectionObserver(es => { const e = es[es.length - 1];
@@ -227,6 +255,7 @@ function setLang(l) {
 function init(opts = {}) {
   if (started) return; started = true;
   fan = !!opts.fan;
+  if (opts.moments === "goals") { goalsMode = true; LIST = GOALS; Object.keys(GSTR).forEach(l => ["mLabel", "mTitle", "mSub"].forEach(k => { STR[l][k] = GSTR[l][k]; })); }
   try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
   if (opts.lang === "en" || opts.lang === "hi") lang = opts.lang;
   document.querySelectorAll(".sec-head").forEach(h => rv(h.children));
@@ -236,5 +265,5 @@ function init(opts = {}) {
   setLang(lang);
   watchNav(); addEventListener("resize", watchNav);
 }
-return { init, setLang, goTo, has, get lang() { return lang; } };
+return { init, setLang, goTo, has, goals: GOALS, get lang() { return lang; } };
 })();

@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rupyon · Small today, big tomorrow</title>
+<link rel="icon" href="brand/rupyon-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Sans+Bengali:wght@600&family=Noto+Sans+Gujarati:wght@600&family=Noto+Sans+Tamil:wght@600&family=Noto+Sans+Telugu:wght@600&family=Noto+Sans+Kannada:wght@600&display=swap">
+<link rel="stylesheet" href="sections.css">
+<style>
+/* Rupyon site, variation "Goals": Kiwi's engine (GSAP ScrollTrigger, scrubbed) telling a longer story. The ₹100 habit and one everyday save open it,
+   then the same habit climbs to the family's big goals: a backup fund, education, a wedding, a home, each on its own wash with the app's own figures.
+   Small things keep a beat of their own in CSS (the Rupyon R's heartbeat, the orbit of words, the pulses). */
+:root { --beat: 1.4s; } /* the Rupyon R keeps a heartbeat, lub-dub every 1.4s, as Kiwi's mark keeps its beat. Tokens, buttons, nav and every section live in sections.css */
+
+.lang-toggle { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--brand-100); box-shadow: 0 1px 2px rgba(26, 19, 16, .06); }
+.lang-toggle .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--ink); transition: transform .22s var(--ease-out); }
+.lang-toggle[data-on="hi"] .thumb { transform: translateX(100%); }
+.lang-toggle button { position: relative; height: 30px; min-width: 52px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 13px var(--f-body); cursor: pointer; transition: color .22s ease; }
+.lang-toggle button[lang="hi"] { font-family: var(--f-deva); }
+.lang-toggle button[aria-pressed="true"] { color: #fff; }
+.lang-toggle button[aria-pressed="true"] { background: transparent; color: #fff; } /* the sliding thumb is the dark pill here */
+
+/* ---------- words that rise into place, one after another ---------- */
+.rise .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.rise .w > span { display: inline-block; transform: translateY(105%); transition: transform .7s var(--ease-out); transition-delay: calc(var(--i) * 45ms); }
+.rise.show .w > span { transform: none; }
+
+/* ---------- opener ---------- */
+.opener { position: relative; height: 800svh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.frame { position: absolute; inset: 0; background: var(--canvas); overflow: hidden; }
+.fit { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; transform-origin: 0 0; }
+.side { display: contents; }
+.copy { position: absolute; left: var(--gutter); right: var(--gutter); text-align: center; pointer-events: none; z-index: 5; }
+.copy.top { top: calc(10svh + 8px); }
+.copy.bottom { bottom: 9svh; }
+.copy .line { font: 600 28px/1.25 var(--f-head); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+:root[lang="hi"] .copy .line { font: 600 26px/1.4 var(--f-deva); letter-spacing: 0; }
+.cta { position: absolute; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: calc(4svh + 28px); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); pointer-events: none; }
+.cta.show { opacity: 1; transform: none; pointer-events: auto; }
+.cta .risk { max-width: 34ch; }
+.rail { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(249, 115, 22, .15); }
+.rail span { display: block; height: 100%; width: 100%; background: var(--brand-500); transform: scaleX(0); transform-origin: 0 50%; }
+.hint { display: none; position: absolute; font-size: 12px; font-weight: 500; color: var(--ink-3); letter-spacing: .04em; transition: opacity .3s ease; flex-direction: column; gap: 2px; }
+.hint svg { animation: nudge 1.6s var(--ease-in-out) infinite; }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+.dots { display: none; }
+
+/* the scene: a 360 x 640 world, scaled to fit. Everything in it is placed in that box */
+.world { position: absolute; inset: 0; background: linear-gradient(#FDF5E9, #FBE6C8); clip-path: inset(0 round 0px); }
+.world > * { position: absolute; }
+.settle { inset: 0; z-index: 30; background: #FDF5E9; opacity: 0; pointer-events: none; } /* the last frames fade this in: the hero ends on the canvas, no colour step at the release */
+/* reduced motion: the opener is a short static stack, each beat's resting frame (built in script) */
+.opener.static { height: auto; }
+.opener.static .stage { position: relative; }
+.opener.static > .stage:not(.clone) { display: none; }
+.opener.static .hint, .opener.static .rail { display: none; }
+.flood { inset: 0; clip-path: circle(0% at 50% 50%); }
+.frame-title { position: absolute; left: 0; right: 0; top: 30px; margin: 0; text-align: center; font: 600 15px var(--f-head); color: var(--ink); opacity: 0; }
+:root[lang="hi"] .frame-title { font-family: var(--f-deva); }
+
+/* the Rupyon R (brand/rupyon-mark.png, never redrawn): it beats, lub-dub, and a halo breathes out on each beat */
+.mark { width: 120px; height: 120px; left: 120px; top: 240px; }
+.mark img { position: relative; display: block; width: 100%; height: 100%; animation: beat var(--beat) var(--ease-out) infinite; }
+.mark::before { content: ""; position: absolute; inset: -18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(249, 115, 22, .22), rgba(249, 115, 22, 0)); animation: halo var(--beat) var(--ease-out) infinite; }
+@keyframes beat { 0%, 56%, 100% { transform: scale(1); } 12% { transform: scale(1.09); } 26% { transform: scale(.99); } 38% { transform: scale(1.05); } }
+@keyframes halo { 0% { transform: scale(.8); opacity: 0; } 12% { opacity: 1; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+
+/* the orbit of words, turning slowly round the mark */
+.orbit { width: 300px; height: 300px; left: 30px; top: 150px; }
+.orbit svg { width: 100%; height: 100%; animation: spin 36s linear infinite; }
+.orbit text { font: 600 13px var(--f-body); fill: #8A7666; letter-spacing: .04em; }
+:root[lang="hi"] .orbit text { font-family: var(--f-deva); letter-spacing: 0; }
+.orbit .ring { fill: none; stroke: #F3DFC4; stroke-width: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* pulses: three rings breathing out from a point */
+.pulse { width: 240px; height: 240px; margin: -120px 0 0 -120px; opacity: 0; }
+.pulse i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brand-500); animation: ring 2.4s var(--ease-out) infinite; opacity: 0; }
+.pulse i:nth-child(2) { animation-delay: .8s; }
+.pulse i:nth-child(3) { animation-delay: 1.6s; }
+@keyframes ring { 0% { transform: scale(.55); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
+
+/* beat 2: the tin on a pill that rounds into a circle */
+.pill { width: 290px; height: 290px; left: 35px; top: 175px; background: #fff; border: 0; box-shadow: 0 20px 40px -24px rgba(26, 19, 16, .25); clip-path: inset(70px 0 round 75px); opacity: 0; }
+.tin { width: 170px; height: 170px; left: 95px; top: 244px; opacity: 0; z-index: 3; }
+.tin img { position: absolute; display: block; max-width: none; }
+.tin .body { inset: 0; width: 100%; height: 100%; }
+.tin .lid, .tin .notes { position: absolute; }
+.tin .lid { left: -25%; top: -36.33%; width: 150%; height: 100%; transform-origin: 50% 59%; }
+.tin .notes { left: 10%; right: 10%; top: -160%; height: 181.3%; overflow: hidden; }
+.tin .notes img { left: 50%; top: 0; width: 46%; margin-left: -23%; }
+.shadow { width: 130px; height: 14px; left: 115px; top: 397px; border-radius: 50%; background: rgba(26, 19, 16, .12); opacity: 0; }
+.day { width: 72px; height: 84px; left: 256px; top: 78px; background: #fff; border: 1px solid #F3DFC4; border-radius: 14px; overflow: hidden; text-align: center; opacity: 0; box-shadow: 0 8px 20px -12px rgba(26, 19, 16, .25); }
+.day b { display: block; height: 20px; background: var(--brand-500); color: #FFE8D4; font: 600 10px/20px var(--f-body); letter-spacing: .08em; }
+.day span { display: block; font: 600 34px/60px var(--f-head); font-variant-numeric: tabular-nums; }
+
+/* beats 2 to 4: ONE phone, built once. Its screen is one app: pages push in and out like the app's own navigation, the status bar stays put,
+   the hand comes round the same phone (both v2 hand PNGs hold this phone: their 420 x 819 screen hole at 251, 155 scales evenly onto
+   this 200 x 390 screen, and their bezel lands on .dev-body), and the phone leaves and returns as a whole */
+.rig { left: 0; top: 0; width: 360px; height: 640px; z-index: 2; pointer-events: none; }
+.rig > * { position: absolute; }
+.dev-body { left: 59px; top: 135px; width: 222px; height: 412px; border-radius: 31px; background: #382E29; box-shadow: 0 30px 50px -30px rgba(26, 19, 16, .55); }
+.dev-scr { left: 70px; top: 146px; width: 200px; height: 390px; border-radius: 20px; overflow: hidden; background: #1A1310; }
+.pgs { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }
+.pg { position: absolute; inset: 0; background: #fff; will-change: transform; }
+.pg.mint { background: #F8FEFA; }
+.pg.pink { background: #FCE7F3; }
+.pg + .pg { box-shadow: -10px 0 18px -8px rgba(26, 19, 16, .28); }
+.pg img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.pg img.top { top: 0; } .pg img.bot { bottom: 0; }
+.sb { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 20px; display: flex; align-items: center; justify-content: space-between; padding: 2px 14px 0 16px; font: 600 8.5px var(--f-body); color: var(--ink); }
+.sb svg { display: block; }
+.press { position: absolute; border-radius: 9px; background: #8A3208; mix-blend-mode: multiply; opacity: 0; }
+.tap { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px rgba(249, 115, 22, .25); opacity: 0; }
+.hand-img { max-width: none; opacity: 0; }
+#hand-hold, #hand-thumb { left: -49.5px; top: 72.2px; width: 487.6px; height: 731.4px; }
+#hand-hold { opacity: 1; clip-path: inset(100% 0 0 0); }
+
+/* beat 3: her daughter with the fee slip */
+.girl { width: 410px; height: 614px; left: -25px; top: 106px; opacity: 0; }
+.girl img { width: 100%; height: 100%; max-width: none; }
+.girl .fee { position: absolute; left: 21.78%; top: 52.99%; width: 56.05%; height: 23.89%; display: grid; place-items: end center; padding-bottom: 6%; font: 600 26px var(--f-head); color: var(--ink); }
+
+/* beat 3: the burst, the paid slip (lower than on kiwi.html, clear of the two-line story line) */
+.burst { width: 420px; height: 420px; left: -40px; top: 130px; opacity: 0; z-index: 1; }
+.burst svg { width: 100%; height: 100%; }
+.slip { width: 76px; left: 268px; top: 104px; z-index: 4; background: #fff; border: 1.5px solid #EAD3B3; border-radius: 6px; overflow: hidden; opacity: 0; box-shadow: 0 12px 24px -14px rgba(26, 19, 16, .35); }
+.slip b { display: block; height: 11px; background: var(--brand-500); }
+.slip i { display: block; height: 3px; margin: 6px 8px 0; border-radius: 2px; background: #EBDDCB; }
+.slip i:nth-of-type(2) { margin-right: 26px; }
+.slip span { display: block; text-align: center; font: 600 16px var(--f-head); padding: 6px 0 10px; }
+.paid { width: 26px; height: 26px; left: 326px; top: 172px; z-index: 4; border-radius: 50%; background: var(--brand-500); display: grid; place-items: center; opacity: 0; }
+
+
+@media (min-width: 900px) {
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; padding: 96px var(--gutter) 40px; }
+  .frame { position: relative; inset: auto; height: min(calc(100svh - 136px), 820px); aspect-ratio: 9 / 16; border-radius: 32px; box-shadow: 0 30px 60px -30px rgba(26, 19, 16, .35), 0 0 0 1px var(--brand-100); grid-column: 2; grid-row: 1; }
+  .side { display: flex; flex-direction: column; gap: 32px; grid-column: 1; grid-row: 1; min-height: 280px; justify-content: center; }
+  .copy, .copy.top, .copy.bottom, .cta { position: static; text-align: left; }
+  .copy .line, :root[lang="hi"] .copy .line { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.2; }
+  :root[lang="hi"] .copy .line { line-height: 1.35; }
+  .cta { align-items: flex-start; text-align: left; }
+  .hint { display: flex; left: var(--gutter); align-items: flex-start; bottom: 48px; }
+  .dots { display: flex; gap: 8px; position: absolute; left: var(--gutter); top: 50%; margin-top: 180px; }
+  .dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--brand-200); transform-origin: 0 50%; transition: background-color .3s ease, transform .4s var(--ease-out); }
+  .dots i.on { background: var(--brand-500); transform: scaleX(3.5); margin-right: 20px; }
+  .rail { display: none; }
+}
+/* on a phone the story line sits where the card title would, and says the same */
+@media (max-width: 899px) { .frame-title { display: none; } }
+/* fewer, gentler: the beats stop and the rising words fade; sections handle their own reduced motion in sections.css */
+@media (prefers-reduced-motion: reduce) {
+  .mark img, .mark::before, .orbit svg, .pulse i, .hint svg { animation: none; }
+  .pulse i { opacity: .25; transform: scale(.9); }
+  .rise .w > span { transform: none; opacity: 0; transition: opacity .4s ease; }
+  .rise.show .w > span { opacity: 1; }
+}
+/* the last frames fade this in over everything, the goal scenes too */
+.frame > .settle { position: absolute; }
+
+/* beat 4: the goals she can plan, as the app's arch tiles round her phone */
+#gtiles { inset: 0; z-index: 3; }
+#gtiles > * { position: absolute; }
+.gtile { width: 60px; height: 79px; margin: -39.5px 0 0 -30px; border-radius: 30px 30px 10px 10px; overflow: hidden; border: 2px solid #fff; background: #fff; box-shadow: 0 12px 24px -14px rgba(26, 19, 16, .4); opacity: 0; }
+.gtile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* beats 5 to 8: each goal on its own wash, full bleed across the frame (outside the 360 x 640 world, so a phone shows no band above or below).
+   The scene is the app's arch tile, its card says what the goal costs then and what it takes a day: plain saving, the app's goal maths */
+.scenes { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.scene { position: absolute; inset: 0; background: var(--wash); clip-path: inset(100% 0 0 0); }
+.scene.cream { background: var(--canvas); }
+.arch { position: absolute; left: 0; right: 0; margin-inline: auto; top: 26%; width: min(62%, 280px); aspect-ratio: 456 / 600; border-radius: 999px 999px 24px 24px; overflow: hidden; background: #fff; border: 3px solid #fff; box-shadow: 0 30px 50px -30px rgba(26, 19, 16, .45); }
+.arch img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gcard { position: absolute; left: 16px; right: 16px; bottom: max(28px, 6%); max-width: 360px; margin-inline: auto; padding: 16px 18px; border-radius: var(--r-card); background: #fff; box-shadow: 0 1px 2px rgba(26, 19, 16, .05), 0 20px 40px -24px rgba(26, 19, 16, .3); }
+.gt { font: 600 18px/24px var(--f-head); color: var(--ink); }
+:root[lang="hi"] .gt { font-family: var(--f-deva); }
+.ga { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+.ga b { font: 600 34px/1.1 var(--f-head); font-variant-numeric: tabular-nums; color: var(--goal); }
+.ga span { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.gd { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
+.gd b { font-weight: 700; color: var(--goal); }
+@media (min-width: 900px) { .arch { top: 18%; } }
+@media (max-height: 700px) and (max-width: 899px) { .arch { top: 22%; width: min(52%, 280px); } }
+
+</style>
+</head>
+<body>
+
+
+
+<nav class="nav" aria-label="Rupyon">
+  <a class="logo" href="#top"><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
+  <div class="nav-right">
+    <div class="lang-toggle" role="group" aria-label="Language" data-on="en"><span class="thumb" aria-hidden="true"></span><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+    <a class="btn sm nav-cta" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="opener" id="opener" aria-label="Small today, big tomorrow">
+    <div class="stage">
+      <div class="frame" id="frame">
+        <div class="fit" id="fit" role="img" aria-label="Rupyon story: from ₹100 a day to her family's big goals">
+          <div class="world" id="world">
+            <div class="flood" id="flood-peach" style="background:#FFEDD5"></div>
+            <div class="flood" id="flood-white" style="background:#fff"></div>
+            <div class="flood" id="flood-pink" style="background:#FCE7F3"></div>
+            <div class="flood" id="flood-cream" style="background:#FDF5E9"></div>
+
+            <div class="orbit" id="orbit" aria-hidden="true"><svg viewBox="0 0 300 300"><defs><path id="orbit-path" d="M150 150 m-128 0 a128 128 0 1 1 256 0 a128 128 0 1 1 -256 0"/></defs>
+              <circle class="ring" cx="150" cy="150" r="104"/><circle class="ring" cx="150" cy="150" r="146" stroke-dasharray="2 6"/><text><textPath href="#orbit-path" id="orbit-text"></textPath></text></svg></div>
+            <div class="pulse" id="pulse" style="left:180px;top:300px" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="mark" id="mark"><img src="brand/rupyon-mark.png" alt=""></div>
+
+            <div class="pill" id="pill"></div>
+            <div class="shadow" id="shadow"></div>
+            <div class="tin" id="tin">
+              <div class="notes" id="notes"></div>
+              <img class="body" src="assets/dabba/dabba-tin-body.png" alt="">
+              <div class="lid" id="lid"><img src="assets/dabba/dabba-tin-lid-steel.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img id="lid-orange" src="assets/dabba/dabba-tin-lid-orange.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></div>
+            </div>
+            <div class="day" id="day"><b data-s="day">DAY</b><span id="day-n">1</span></div>
+
+            <div class="rig" id="rig" aria-hidden="true">
+              <div class="dev-body"></div>
+              <div class="dev-scr"><div class="pgs" id="pgs">
+                <div class="pg mint" id="pg-sips"><img class="top" src="assets/screens/sips.jpg" alt=""></div>
+                <div class="pg" id="pg-red"><img class="bot" src="assets/screens/redeem.jpg" alt=""><i class="press" id="press-red" style="left:3.1%;right:3.1%;top:92.1%;height:5.9%"></i><i class="tap" id="tap-red" style="left:62%;top:91%"></i></div>
+                <div class="pg" id="pg-done"><img class="bot" src="assets/screens/redeem-done.jpg" alt=""></div>
+                <div class="pg pink" id="pg-goal"><img class="top" src="assets/screens/goal-plan.jpg" alt=""></div>
+                <div class="sb"><span>9:41</span><svg width="34" height="9" viewBox="0 0 34 9"><path d="M1 7h2v1H1zM5 5h2v3H5zM9 3h2v5H9zM13 1h2v7h-2z" fill="#1A1310"/><path d="M18.5 3.2a5 5 0 0 1 6 0M20 5a3 3 0 0 1 3 0" stroke="#1A1310" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="26.5" y="1.5" width="6" height="6" rx="1.6" fill="none" stroke="#1A1310" stroke-width=".9"/><rect x="27.6" y="2.6" width="3.8" height="3.8" rx=".8" fill="#1A1310"/></svg></div>
+              </div></div>
+              <img class="hand-img" id="hand-hold" src="assets/dabba/hand-phone-hold-woman-v2-screen.png" alt="">
+              <img class="hand-img" id="hand-thumb" src="assets/dabba/hand-phone-thumb-woman-v2-screen.png" alt="">
+            </div>
+
+            <div class="girl" id="girl"><img src="assets/dabba/dabba-daughter-slip.png" alt=""><span class="fee">₹1,500</span></div>
+            <div id="gtiles"></div>
+
+            <div class="burst" id="burst"><svg viewBox="0 0 420 420" id="burst-svg"></svg></div>
+            <div class="slip" id="slip"><b></b><i></i><i></i><span>₹1,500</span></div>
+            <div class="paid" id="paid"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <p class="frame-title" id="frame-title"></p>
+        </div>
+        <div class="scenes" id="scenes" aria-hidden="true"></div>
+        <div class="settle" id="settle"></div>
+      </div>
+      <div class="side">
+        <div class="copy bottom" id="copy"><p class="line rise" id="line"></p></div>
+        <div class="cta" id="cta"><a class="btn" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a><p class="risk" data-t="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p></div>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="hint" id="hint" aria-hidden="true"><span data-t="scroll">Scroll</span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="rail" aria-hidden="true"><span id="rail"></span></div>
+    </div>
+  </section>
+
+  <!-- sections:begin (identical in site.html, kiwi.html, moodboard.html and goals.html; styled by sections.css, driven by sections.js) -->
+  <section class="sec" id="moments" aria-labelledby="moments-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="mLabel">Maa hai na</span><h2 id="moments-h" data-t="mTitle">Money ready when it’s needed.</h2><p class="sub" data-t="mSub">Money she put aside days and months ago, there when the family needs it.</p></div>
+      <div class="moments" id="moment-list" tabindex="0" role="region" aria-label="Moments"></div>
+      <div class="mdots" id="mdots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="rhythm" aria-labelledby="rhythm-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="rLabel">Your rhythm</span><h2 id="rhythm-h" data-t="rTitle">Save the way you earn.</h2><p class="sub" data-t="rSub">Daily, weekly or monthly, from ₹100. See what it adds up to.</p><p class="sub" data-t="rNote">Set it once with your UPI PIN. UPI AutoPay does the rest.</p></div>
+      <div class="calc" id="calc">
+        <div class="calc-in">
+          <div class="field"><span class="flabel" id="c-how" data-t="cHow">How often</span>
+            <div class="seg" role="group" aria-labelledby="c-how">
+              <button type="button" data-f="daily" aria-pressed="true" data-t="daily">Daily</button><button type="button" data-f="weekly" aria-pressed="false" data-t="weekly">Weekly</button><button type="button" data-f="monthly" aria-pressed="false" data-t="monthly">Monthly</button>
+            </div></div>
+          <div class="field"><label class="flabel" for="c-amt"><span data-t="cAmt">Amount each time</span><b id="c-amt-v">₹100</b></label><input type="range" id="c-amt" min="100" max="1000" step="50" value="100"></div>
+          <div class="field"><label class="flabel" for="c-dur"><span data-t="cDur">For how long</span><b id="c-dur-v">1 year</b></label><input type="range" id="c-dur" min="1" max="60" step="1" value="12"></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <span class="olabel" data-t="cOut">You’ll have put aside</span>
+          <b class="total" id="c-total">₹36,500</b>
+          <span class="osub" id="c-sub">365 payments of ₹100</span>
+          <p class="fine" data-t="cFine">This counts only what you put in. The value of mutual funds can go up or down.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="yours" aria-labelledby="yours-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="yLabel">Your money stays yours</span><h2 id="yours-h" data-t="yTitle">How are your funds protected?</h2></div>
+      <div class="prot" id="prot">
+        <div class="prot-track" id="prot-track" role="region" aria-labelledby="yours-h" tabindex="0">
+          <article class="pcard" style="--k:0"><div class="pcard-t"><h3 data-t="p1">SEBI regulated</h3><p data-t="p1b">Every fund on Rupyon follows the rules SEBI sets for mutual funds in India.</p></div><div class="pcard-i crop" style="--t:88px;--r:-1px;--w:111px;--h:131px" aria-hidden="true"><img src="assets/protect/protect-sebi.png" alt="" width="600" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">1</span></article>
+          <article class="pcard" style="--k:1"><div class="pcard-t"><h3 data-t="p2">We never hold your money</h3><p data-t="p2b">A separate SEBI-registered custodian holds it. Not Rupyon, not the fund house.</p></div><div class="pcard-i flip" style="--t:121px;--r:-20px;--w:114px;--h:114px" aria-hidden="true"><img src="assets/protect/protect-vault.png" alt="" width="400" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">2</span></article>
+          <article class="pcard" style="--k:2"><div class="pcard-t"><h3 data-t="p3">The units are in your name</h3><p data-t="p3b">Linked to your PAN and recorded with the registrar, not with us.</p></div><div class="pcard-i" style="--t:118px;--r:-6px;--w:122px;--h:122px" aria-hidden="true"><img src="assets/protect/protect-certificate.png" alt="" width="400" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">3</span></article>
+          <article class="pcard" style="--k:3"><div class="pcard-t"><h3 data-t="p4">Take out your money whenever you want</h3><p data-t="p4b">No lock-in. Pause, reduce or stop whenever you want.</p></div><div class="pcard-i" style="--t:115px;--r:-7px;--w:113px;--h:113px" aria-hidden="true"><img src="assets/protect/protect-padlock.png" alt="" width="400" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">4</span></article>
+        </div>
+        <div class="prot-dots" role="group" aria-labelledby="yours-h"><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 1</span></button><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 2</span></button><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 3</span></button><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 4</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="language" aria-labelledby="lang-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="lLabel">Your language</span><h2 id="lang-h" data-t="lTitle">In your own language.</h2><p class="sub" data-t="lSub">Hard words turn simple, in eight languages.</p></div>
+      <div class="langs">
+        <span class="lang" lang="hi">हिन्दी</span><span class="lang" lang="mr">मराठी</span><span class="lang" lang="bn">বাংলা</span><span class="lang" lang="gu">ગુજરાતી</span>
+        <span class="lang" lang="ta">தமிழ்</span><span class="lang" lang="te">తెలుగు</span><span class="lang" lang="kn">ಕನ್ನಡ</span><span class="lang" lang="en">English</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec start" id="start" aria-labelledby="start-h">
+    <div class="sec-in">
+      <h2 id="start-h" data-t="sTitle">Start with ₹100.</h2>
+      <p class="sub" data-t="sSub">Set it once, and it saves on its own.</p>
+      <div class="start-row"><a class="btn" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a></div>
+      <p class="risk" data-t="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a class="logo" href="#top"><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
+  <p><span data-t="support">Support 24/7</span> · <span data-t="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</span></p>
+</footer>
+<!-- sections:end -->
+
+<script src="variant.js"></script>
+<script src="sections.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const ART = "assets/dabba/";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const rupee = n => "₹" + n.toLocaleString("en-IN");
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- words. The section words, and the shared ones (cta, risk, support), live in sections.js; the Hindi is a draft for native review ---------- */
+const STR = { en: { scroll: "Scroll" }, hi: { scroll: "स्क्रॉल करें" } };
+/* words inside the scene */
+const SCENE = {
+  en: { day: "DAY", phoneTitle: "Mum’s tin, now in her phone", cardTitle: "Your savings, when you need them", goalTitle: "Her goals, a day at a time",
+    by: g => `by ${g.by.en}`, put: g => `Put aside <b>${rupee(g.day)}</b> a day`,
+    orbit: ["From ₹100", "Backup fund", "Education", "Wedding", "Own home", "UPI AutoPay", "In your name", "8 languages"] },
+  hi: { day: "दिन", phoneTitle: "मम्मी का डब्बा, अब फ़ोन में", cardTitle: "आपकी बचत, जब ज़रूरत हो", goalTitle: "उसके सपने, एक-एक दिन करके",
+    by: g => `${g.by.hi} तक`, put: g => `रोज़ <b>${rupee(g.day)}</b> अलग रखें`,
+    orbit: ["₹100 से", "बैकअप फंड", "पढ़ाई", "शादी", "अपना घर", "UPI AutoPay", "आपके नाम पर", "8 भाषाएँ"] },
+};
+/* the goals the story climbs through: the app's own, with its figures (sections.js holds them, for the goal cards too) */
+const HG = [0, 1, 2, 4].map(i => RupyonSections.goals[i]);
+/* nine beats: the ₹100 habit and one everyday save open the story, then the same habit climbs to the family's big goals.
+   w is each beat's share of the scroll; the everyday save is kept short on purpose, it is the opening act, not the point */
+const BEATS = [
+  { w: 1.6, pos: "bottom", line: { en: "Saving starts at ₹100.", hi: "बचत शुरू, सिर्फ़ ₹100 से।" } },
+  { w: 2.2, pos: "top", line: { en: "A little every day, now in her phone.", hi: "रोज़ थोड़ा-थोड़ा, अब उसके फ़ोन में।" } },
+  { w: 1.8, pos: "top", line: { en: "Fees due Friday. Already covered.", hi: "शुक्रवार को फ़ीस? पहले से तैयार।" } },
+  { w: 1.8, pos: "top", line: { en: "Then she started saving for bigger things.", hi: "फिर उसने बड़े सपनों के लिए बचाना शुरू किया।" } },
+  { w: 1.3, pos: "top", line: { en: "A backup fund, for a rainy day.", hi: "बुरे वक़्त के लिए, एक बैकअप फंड।" } },
+  { w: 1.3, pos: "top", line: { en: "Her daughter’s education.", hi: "बेटी की पढ़ाई।" } },
+  { w: 1.3, pos: "top", line: { en: "Her wedding, one day.", hi: "एक दिन, उसकी शादी।" } },
+  { w: 1.3, pos: "top", line: { en: "A home of their own.", hi: "अपना घर।" } },
+  { w: 1.4, pos: "top", line: { en: "₹100 today. Her goals tomorrow.", hi: "आज ₹100, कल उसके सपने।" }, cta: true },
+];
+const G0 = 4; // the first goal beat
+let lang = "en";
+try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
+
+/* words that rise: each word in its own mask, delayed one after another */
+function riseText(el, text) {
+  el.innerHTML = text.split(" ").map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(" ");
+}
+
+/* ---------- the scene's fixed parts ---------- */
+const NOTE_X = [-22, -6, 10, 24], NOTE_R = [-10, -3, 4, 11];
+$("notes").innerHTML = NOTE_X.map((x, i) => `<img src="${ART}dabba-note-rolled.png" alt="" style="transform:translate(${x}px,-40px) rotate(${NOTE_R[i]}deg)">`).join("");
+/* beat 4: the goals she can plan, as the app's arch tiles round her phone */
+const TILES = [[34, 196, -6], [326, 214, 5], [30, 430, 4], [330, 446, -5]];
+$("gtiles").innerHTML = HG.map((g, i) => `<div class="gtile" style="left:${TILES[i][0]}px;top:${TILES[i][1]}px;--r:${TILES[i][2]}deg"><img src="assets/goals/goal-${g.id}.webp" alt=""></div>`).join("");
+/* beats 5 to 8: one scene per goal, full bleed on its wash, and a last cream sheet that clears the way for the close */
+$("scenes").innerHTML = HG.map((g, i) => `<div class="scene" id="sc-${i}" style="--wash:${g.wash};--goal:${g.ink}"><div class="arch"><img src="assets/goals/goal-${g.id}.webp" alt=""></div>
+  <div class="gcard"><p class="gt" data-g="${i}"></p><p class="ga"><b id="ga-${i}">${rupee(g.amt)}</b><span data-gby="${i}"></span></p><p class="gd" data-gput="${i}"></p></div></div>`).join("") + `<div class="scene cream" id="sc-end"></div>`;
+function sceneText() {
+  document.querySelectorAll("[data-g]").forEach(el => { el.textContent = HG[+el.dataset.g].title[lang]; });
+  document.querySelectorAll("[data-gby]").forEach(el => { el.textContent = SCENE[lang].by(HG[+el.dataset.gby]); });
+  document.querySelectorAll("[data-gput]").forEach(el => { el.innerHTML = SCENE[lang].put(HG[+el.dataset.gput]); });
+}
+$("burst-svg").innerHTML = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, r1 = 70, r2 = i % 2 ? 150 : 190;
+  return `<line x1="${210 + Math.cos(a) * r1}" y1="${210 + Math.sin(a) * r1}" x2="${210 + Math.cos(a) * r2}" y2="${210 + Math.sin(a) * r2}" stroke="${i % 2 ? "#FED7AA" : "#F97316"}" stroke-width="${i % 2 ? 6 : 8}" stroke-linecap="round"/>`; }).join("");
+
+/* the 360 x 640 world, scaled to fit its frame */
+const frame = $("frame"), fit = $("fit");
+function fitScene() { const s = Math.min(frame.clientWidth / 360, frame.clientHeight / 640); fit.style.transform = `scale(${s}) translate(-50%, -50%)`; }
+new ResizeObserver(fitScene).observe(frame);
+
+/* ---------- the opener: one timeline, scrubbed by the scroll ---------- */
+const SUM = BEATS.reduce((a, b) => a + b.w, 0);
+const EDGE = BEATS.reduce((acc, b) => (acc.push(acc[acc.length - 1] + b.w), acc), [0]);
+const at = (i, f) => EDGE[i] + BEATS[i].w * f; // a moment in beat i, f from 0 to 1
+const span = (i, a, b) => BEATS[i].w * (b - a);
+const io = "power3.inOut", out = "power3.out"; // the in-out for moving on screen, the out for arriving
+gsap.set("#world", { transformOrigin: "50% 50%" });
+gsap.set(["#tin", "#pill", "#shadow"], { y: 0 });
+const tl = gsap.timeline({ paused: true, defaults: { ease: io } });
+const count = { n: 1 };
+const flood = (id, x, y) => gsap.fromTo(id, { clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(150% at ${x}% ${y}%)`, ease: io, immediateRender: false });
+const page = (out, inn, i, a, b) => tl.to(out, { xPercent: -28, ease: "power2.inOut", duration: span(i, a, b) }, at(i, a))
+  .to(inn, { xPercent: 0, ease: "power2.inOut", duration: span(i, a, b) }, at(i, a));
+const press = (sel, i, a) => tl.to(sel, { opacity: .55, ease: "power1.out", duration: span(i, 0, .05) }, at(i, a)).to(sel, { opacity: 0, ease: "power1.in", duration: span(i, 0, .05) }, at(i, a + .08));
+const tapAt = (sel, i, a) => tl.fromTo(sel, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, ease: out, duration: span(i, 0, .05), immediateRender: false }, at(i, a)).to(sel, { opacity: 0, scale: 1.6, ease: out, duration: span(i, 0, .08) }, at(i, a + .06));
+gsap.set("#rig", { y: 720 });
+gsap.set(["#pg-red", "#pg-done", "#pg-goal"], { xPercent: 100 });
+
+/* 1 the mark, inside its orbit of words; the pulses start */
+tl.to("#pulse", { opacity: .7, duration: span(0, .3, .8) }, at(0, .3))
+/* 2 the mark steps back; the tin rises onto a pill that rounds into a circle; notes drop in, the days count to 90; then the lid closes,
+   peach floods in, her phone rises dark, the tin lands on it and turns into the app (her SIPs, ₹9,000 in 90 days), and her hand comes round it */
+  .to("#mark", { scale: .4, x: 112, y: -175, opacity: 0, duration: span(1, 0, .16) }, at(1, 0))
+  .to("#orbit", { scale: 1.15, opacity: 0, duration: span(1, 0, .14) }, at(1, 0))
+  .to("#pulse", { opacity: 0, duration: span(1, 0, .08) }, at(1, 0))
+  .fromTo("#pill", { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, ease: out, duration: span(1, .04, .16) }, at(1, .04))
+  .fromTo("#tin", { opacity: 0, y: 60 }, { opacity: 1, y: 0, ease: out, duration: span(1, .08, .22) }, at(1, .08))
+  .fromTo("#shadow", { opacity: 0, scaleX: .6 }, { opacity: 1, scaleX: 1, ease: out, duration: span(1, .1, .22) }, at(1, .1))
+  .to("#pill", { clipPath: "inset(0px 0px round 145px)", duration: span(1, .16, .28) }, at(1, .16))
+  .to("#lid", { y: -38, x: -50, rotation: -14, duration: span(1, .18, .26) }, at(1, .18))
+  .fromTo("#day", { opacity: 0, y: -10, scale: .96 }, { opacity: 1, y: 0, scale: 1, ease: out, duration: span(1, .16, .24) }, at(1, .16))
+  .to(count, { n: 90, ease: "power2.in", duration: span(1, .22, .46), onUpdate: () => { $("day-n").textContent = Math.round(count.n); } }, at(1, .22));
+[...$("notes").children].forEach((n, i) => tl.to(n, { y: 330, ease: "power2.in", duration: span(1, 0, .09) }, at(1, .24 + i * .05)));
+tl.to("#lid", { y: 0, x: 0, rotation: 0, duration: span(1, .48, .53) }, at(1, .48))
+  .to("#lid-orange", { opacity: 1, duration: span(1, .5, .55) }, at(1, .5))
+  .add(flood("#flood-peach", 50, 52).duration(span(1, .5, .66)), at(1, .5))
+  .to(["#pill", "#shadow", "#day"], { opacity: 0, duration: span(1, .52, .6) }, at(1, .52))
+  .to("#rig", { y: 0, ease: out, duration: span(1, .54, .7) }, at(1, .54))
+  .to("#tin", { x: -10, y: 12, scale: .5, duration: span(1, .58, .7) }, at(1, .58))
+  .to("#tin", { scale: .12, opacity: 0, ease: "power2.in", duration: span(1, .7, .76) }, at(1, .7))
+  .fromTo("#pgs", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(150% at 50% 50%)", ease: "power2.inOut", duration: span(1, .72, .82), immediateRender: false }, at(1, .72))
+  .fromTo("#hand-hold", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out", duration: span(1, .74, .86), immediateRender: false }, at(1, .74))
+/* 3 the everyday save, in one beat: white floods up, the phone drops away, her daughter brings the fee slip; the phone comes back in her thumb's
+   pose on Withdraw (out of sight the app moved on and the thumb hand took over), Continue is pressed, Money credited, a burst, the slip is paid */
+  .add(flood("#flood-white", 50, 100).duration(span(2, 0, .2)), at(2, 0))
+  .to("#rig", { y: 720, ease: "power3.in", duration: span(2, 0, .18) }, at(2, 0))
+  .to("#hand-hold", { opacity: 0, duration: span(2, .2, .21) }, at(2, .2))
+  .to("#hand-thumb", { opacity: 1, duration: span(2, .2, .21) }, at(2, .2))
+  .to("#pg-sips", { xPercent: -28, duration: span(2, .2, .22) }, at(2, .2))
+  .to("#pg-red", { xPercent: 0, duration: span(2, .2, .22) }, at(2, .2))
+  .fromTo("#girl", { opacity: 0, y: 70, scale: .96 }, { opacity: 1, y: 0, scale: 1, ease: out, duration: span(2, .08, .26) }, at(2, .08))
+  .to("#girl", { opacity: 0, y: 40, duration: span(2, .38, .46) }, at(2, .38))
+  .fromTo("#rig", { y: 720 }, { y: 0, ease: out, duration: span(2, .4, .56), immediateRender: false }, at(2, .4));
+tapAt("#tap-red", 2, .6); press("#press-red", 2, .62);
+page("#pg-red", "#pg-done", 2, .68, .8);
+tl.fromTo("#burst", { opacity: 0, scale: .55, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, ease: out, duration: span(2, .76, .86) }, at(2, .76))
+  .to("#burst", { opacity: 0, scale: 1.12, duration: span(2, .86, .93) }, at(2, .86))
+  .fromTo("#slip", { opacity: 0, x: 30, y: 24, rotation: 12, scale: .85 }, { opacity: 1, x: 0, y: 0, rotation: 4, scale: 1, ease: out, duration: span(2, .78, .88) }, at(2, .78))
+  .fromTo("#paid", { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, ease: "back.out(2)", duration: span(2, .88, .92) }, at(2, .88))
+/* 4 the slip leaves; pink floods in; the app pushes on to Plan a goal (the family wedding, ₹335 a day), and her goals pop out round the phone */
+  .to(["#slip", "#paid"], { y: "+=40", opacity: 0, duration: span(3, 0, .14) }, at(3, 0))
+  .add(flood("#flood-pink", 50, 40).duration(span(3, .04, .3)), at(3, .04));
+page("#pg-done", "#pg-goal", 3, .16, .34);
+gsap.utils.toArray("#gtiles .gtile").forEach((t, i) => tl.fromTo(t, { opacity: 0, scale: .8, rotation: 0, x: (180 - parseFloat(t.style.left)) * .4, y: (330 - parseFloat(t.style.top)) * .4 },
+  { opacity: 1, scale: 1, rotation: parseFloat(t.style.getPropertyValue("--r")), x: 0, y: 0, ease: out, duration: span(3, 0, .2) }, at(3, .4 + i * .07)));
+/* 5 to 8 each goal rises over the last, on its own wash (a wipe up, as if climbing); its scene settles in, the card follows and the amount counts up.
+   The scene below drifts up and back as it is covered. Once the first scene covers the frame, the world under it is quietly cleared to cream */
+HG.forEach((g, k) => {
+  const i = G0 + k, sc = `#sc-${k}`, amt = { v: 0 };
+  tl.fromTo(sc, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: span(i, 0, .32), immediateRender: false }, at(i, 0))
+    .fromTo(`${sc} .arch`, { y: 70, scale: .94 }, { y: 0, scale: 1, ease: out, duration: span(i, .04, .4), immediateRender: false }, at(i, .04))
+    .fromTo(`${sc} .gcard`, { y: 24, opacity: 0 }, { y: 0, opacity: 1, ease: out, duration: span(i, .16, .42), immediateRender: false }, at(i, .16))
+    .fromTo(amt, { v: 0 }, { v: g.amt, ease: "power2.out", duration: span(i, .16, .5), immediateRender: false, onUpdate: () => { $(`ga-${k}`).textContent = rupee(Math.round(amt.v / 1000) * 1000); } }, at(i, .16));
+  if (k) tl.to(`#sc-${k - 1} .arch, #sc-${k - 1} .gcard`, { y: -50, scale: .95, duration: span(i, 0, .32) }, at(i, 0));
+});
+tl.set(["#rig", "#gtiles"], { autoAlpha: 0 }, at(G0, .33))
+  .set("#flood-cream", { clipPath: "circle(150% at 50% 50%)" }, at(G0, .33))
+/* 9 a cream sheet rises over the last goal; under it the mark is back in its orbit of words; then the exit, last quarter: the mark and the orbit scale
+   to .96 and fade, the line lifts away (ease-in, it is leaving), the stage settles onto flat #FDF5E9 (frame shadow and ring too, on desktop) and the
+   rail fades, so #moments arrives into a cleared stage */
+  .fromTo("#sc-end", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: span(8, 0, .24), immediateRender: false }, at(8, 0))
+  .set("#scenes", { autoAlpha: 0 }, at(8, .25))
+  .fromTo("#mark", { opacity: 0, scale: .5, x: 0, y: -10 }, { opacity: 1, scale: 1.1, x: 0, y: -10, ease: out, duration: span(8, .26, .46), immediateRender: false }, at(8, .26))
+  .fromTo("#orbit", { opacity: 0, scale: .9, y: -10 }, { opacity: 1, scale: 1, y: -10, ease: out, duration: span(8, .32, .52), immediateRender: false }, at(8, .32))
+  .to("#mark", { scale: 1.056, opacity: 0, ease: "power1.in", duration: span(8, .75, .97) }, at(8, .75))
+  .to("#orbit", { scale: .96, opacity: 0, ease: "power1.in", duration: span(8, .75, .97) }, at(8, .75))
+  .to("#copy", { y: -24, opacity: 0, ease: "power2.in", duration: span(8, .75, .97) }, at(8, .75))
+  .to("#settle", { opacity: 1, ease: "none", duration: span(8, .8, 1) }, at(8, .8))
+  .to(".rail", { opacity: 0, ease: "none", duration: span(8, .85, 1) }, at(8, .85));
+if (matchMedia("(min-width: 900px)").matches) tl.to("#frame", { boxShadow: "0 30px 60px -30px rgba(26,19,16,0), 0 0 0 1px rgba(255,237,213,0)", ease: "none", duration: span(8, .8, 1) }, at(8, .8));
+tl.to({}, { duration: .001 }, SUM); // the timeline's length is the whole opener
+
+/* copy, dots and the CTA follow the beat the scroll is in */
+const lineEl = $("line"), copy = $("copy"), ctaEl = $("cta"), dots = $("dots");
+dots.innerHTML = BEATS.map(() => "<i></i>").join("");
+let cur = -1;
+function setBeat(i, force) {
+  if (i === cur && !force) return;
+  cur = i; const b = BEATS[i];
+  copy.className = "copy " + b.pos; lineEl.classList.remove("show");
+  riseText(lineEl, b.line[lang]); void lineEl.offsetWidth; lineEl.classList.add("show");
+  [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+  $("frame-title").textContent = i <= 1 ? SCENE[lang].phoneTitle : i === 2 ? SCENE[lang].cardTitle : SCENE[lang].goalTitle;
+  if (reduce && force) buildStatic();
+}
+/* reduced motion: no pinned, scrubbed scene. Each beat's resting frame is cloned, with its line, into a plain stack of stages (the timeline is only
+   used to pose the scene, in order). A language switch rebuilds it. */
+const REST = [.8, .93, .96, .9, .75, .75, .75, .75, .6]; // each beat's resting frame; jump() lands on the same ones
+let statics = [], watchers = [], building = false;
+function buildStatic() {
+  if (building) return; building = true;
+  const op = $("opener"), stage = op.querySelector(".stage:not(.clone)");
+  statics.forEach(n => n.remove()); watchers.forEach(w => w.disconnect()); statics = []; watchers = [];
+  op.classList.add("static"); tl.time(0, false);
+  BEATS.forEach((b, i) => {
+    tl.time(at(i, REST[i]), false); setBeat(i, true); ctaEl.classList.toggle("show", !!b.cta);
+    const c = stage.cloneNode(true); c.classList.add("clone");
+    c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    op.appendChild(c); statics.push(c);
+    const fr = c.querySelector(".frame"), ft = c.querySelector(".fit");
+    const ro = new ResizeObserver(() => { const s = Math.min(fr.clientWidth / 360, fr.clientHeight / 640); ft.style.transform = `scale(${s}) translate(-50%, -50%)`; });
+    ro.observe(fr); watchers.push(ro);
+  });
+  building = false;
+}
+if (!reduce) ScrollTrigger.create({
+  trigger: "#opener", start: "top top", end: "bottom bottom", scrub: 0.4, animation: tl,
+  onUpdate: self => {
+    const t = self.progress * SUM; let i = 0; while (i < BEATS.length - 1 && t >= EDGE[i + 1]) i++;
+    setBeat(i);
+    ctaEl.classList.toggle("show", !!BEATS[i].cta && t > at(i, .15));
+    gsap.set("#rail", { scaleX: self.progress });
+    $("hint").style.opacity = self.progress > .015 ? 0 : 1;
+  },
+});
+
+/* the first thing on load, before any scroll: the mark arrives big and settles into its orbit */
+if (reduce) gsap.set("#mark", { scale: 1, rotation: 0 });
+else gsap.timeline({ defaults: { ease: out } })
+  .fromTo("#mark", { scale: 2.6, rotation: -45 }, { scale: 1, rotation: 0, duration: 1.2 })
+  .fromTo("#orbit", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .9 }, .5);
+
+/* ---------- language switch: English first, remembered on this device ---------- */
+const toggle = document.querySelector(".lang-toggle"), toggles = toggle.querySelectorAll("button");
+function applyLang(l) {
+  lang = l; document.documentElement.lang = l; toggle.dataset.on = l;
+  document.querySelectorAll("[data-t]").forEach(el => { const t = STR[l][el.dataset.t]; if (t != null) el.textContent = t; });
+  document.querySelectorAll("[data-s]").forEach(el => { el.textContent = SCENE[l][el.dataset.s]; });
+  $("orbit-text").textContent = SCENE[l].orbit.join("  ·  ") + "  ·";
+  sceneText();
+  toggles.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  RupyonSections.setLang(l); setBeat(Math.max(cur, 0), true);
+  try { localStorage.setItem("rupyon-lang", l); } catch (e) {}
+}
+toggles.forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+/* #beat-1 to #beat-9 jump to that beat's resting frame, for review and screenshots */
+function jump() {
+  const m = location.hash.match(/^#beat-([1-9])$/); if (!m) return;
+  const k = +m[1] - 1, f = at(k, REST[k]) / SUM, op = $("opener");
+  scrollTo({ top: op.offsetTop + f * (op.offsetHeight - innerHeight), behavior: "instant" });
+}
+addEventListener("hashchange", jump);
+
+/* the presenting harness (index.html) drives language and jumps from outside the frame */
+addEventListener("message", e => {
+  const m = e.data && e.data.rupyon; if (!m) return;
+  if (m.lang === "en" || m.lang === "hi") applyLang(m.lang);
+  if (m.hash) { if (RupyonSections.has(m.hash)) RupyonSections.goTo(m.hash, { push: false }); else if (location.hash === m.hash) jump(); else location.hash = m.hash; }
+});
+if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
+
+[ART + "dabba-tin-body.png", ART + "dabba-tin-lid-orange.png", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", "assets/screens/goal-plan.jpg"]
+  .concat(HG.map(g => `assets/goals/goal-${g.id}.webp`)).forEach(s => { new Image().src = s; });
+RupyonSections.init({ fan: true, moments: "goals" });
+applyLang(lang);
+jump();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Rupyon sections: everything below the hero, shared by site.html, kiwi.html and moodboard.html.
+/* Rupyon sections: everything below the hero, shared by site.html, kiwi.html, moodboard.html and goals.html.
    Each page links this file before its own <style>, which holds only its hero. Colours are Neev's light tokens. */
 
 /* ---------- tokens ---------- */
@@ -225,3 +225,13 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
   .bar i, .art img, .mdots i, .btn, .btn .arr, .seg button, .nav, .masthead { transition: none; }
   .moments--fan .moment, .moments--fan .moment > * { transition: opacity .2s ease; }
 }
+
+/* goal cards (goals.html, RupyonSections.init({ moments: "goals" })): the app's arch-tile scene on the goal's own wash, its colour for the label and the amount */
+.moment.goal .art { aspect-ratio: 4 / 3; background: var(--wash); }
+.moment.goal .art::after { display: none; }
+.moment.goal .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 62%; }
+.moment.goal .who { background: var(--goal); }
+.moment.goal .amt { color: var(--goal); }
+.moment.goal .rdy { color: var(--ink-2); font-weight: 500; }
+.moment.goal.in .bar i, .moments--fan .moment.goal[aria-current="true"] .bar i { background: var(--goal); }
+.moments--fan .moment.goal[aria-current="true"] .art img { transform: scale(1.04); }
