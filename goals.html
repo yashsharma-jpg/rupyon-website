@@ -356,7 +356,7 @@ const SCENE = {
     orbit: ["₹100 से", "बैकअप फंड", "पढ़ाई", "शादी", "अपना घर", "UPI AutoPay", "आपके नाम पर", "8 भाषाएँ"] },
 };
 /* the goals the story climbs through: the app's own, with its figures (sections.js holds them, for the goal cards too) */
-const HG = [0, 1, 2, 4].map(i => RupyonSections.goals[i]);
+const HG = ["emergency", "education", "wedding", "home"].map(id => RupyonSections.goals.find(g => g.id === id));
 /* nine beats: the ₹100 habit and one everyday save open the story, then the same habit climbs to the family's big goals.
    w is each beat's share of the scroll; the everyday save is kept short on purpose, it is the opening act, not the point */
 const BEATS = [
@@ -574,7 +574,7 @@ if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
 
 [ART + "savings-glass-jar.webp", ART + "savings-glass-jar-lid.webp", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", "assets/screens/goal-plan.jpg"]
   .concat(HG.map(g => `assets/goals/goal-${g.id}.webp`)).forEach(s => { new Image().src = s; });
-RupyonSections.init({ fan: true, moments: "goals" });
+RupyonSections.init({ moments: "goals" });
 applyLang(lang);
 jump();
 </script>

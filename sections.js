@@ -29,20 +29,21 @@ const MOMENTS = [
   { who: "self", art: "need-sewing-machine", amt: 6000, per: 1000, unit: "month", n: 6, title: { en: "A sewing machine", hi: "सिलाई मशीन" }, due: { en: "For herself", hi: "अपने लिए" }, line: { en: "Her own work on her own machine.", hi: "अपना काम, अपनी मशीन।" } },
 ];
 /* the goals, as the app has them (Rupyon-UI src/mocks/explore.ts: price today and years), planned by its goal maths (src/app/goals/plan/goal-maths.ts):
-   prices rise 6% a year, then the cost later is divided over the days left, plain saving with no returns. Planned from Nov 2026. */
+   prices rise 6% a year, then the cost later is divided over the days left, plain saving with no returns. Planned from Nov 2026.
+   Smallest to biggest, so the row of cards climbs. */
 const GOALS = [
-  { id: "emergency", wash: "#CEE1FD", ink: "#175CD3", amt: 64000, day: 180, years: 1, by: { en: "Nov 2027", hi: "नवंबर 2027" }, title: { en: "Backup fund", hi: "बैकअप फंड" }, short: { en: "For a rainy day", hi: "बुरे वक़्त के लिए" }, line: { en: "So a bad month never turns into a bad year.", hi: "ताकि एक बुरा महीना, बुरा साल न बने।" } },
-  { id: "education", wash: "#D6DDFD", ink: "#3538CD", amt: 201000, day: 115, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Child’s education", hi: "बच्चों की पढ़ाई" }, short: { en: "College", hi: "कॉलेज" }, line: { en: "For the day they walk out of college into their own life.", hi: "उस दिन के लिए, जब वे कॉलेज से अपनी ज़िंदगी में कदम रखें।" } },
-  { id: "wedding", wash: "#FCE2EF", ink: "#C11574", amt: 358000, day: 335, years: 3, by: { en: "Nov 2029", hi: "नवंबर 2029" }, title: { en: "Family wedding", hi: "परिवार में शादी" }, short: { en: "Wedding", hi: "शादी" }, line: { en: "The wedding you’ve pictured since they were little.", hi: "वह शादी, जिसका सपना बचपन से देखा।" } },
-  { id: "bike", wash: "#D3F9E4", ink: "#087443", amt: 102000, day: 145, years: 2, by: { en: "Nov 2028", hi: "नवंबर 2028" }, title: { en: "New vehicle", hi: "नई गाड़ी" }, short: { en: "Vehicle", hi: "गाड़ी" }, line: { en: "That first ride together, on wheels that are yours.", hi: "पहली सवारी साथ में, अपनी गाड़ी पर।" } },
-  { id: "home", wash: "#D5F0FE", ink: "#026AA2", amt: 670000, day: 375, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Own home", hi: "अपना घर" }, short: { en: "Home", hi: "घर" }, line: { en: "The day you open your own front door, together.", hi: "वह दिन, जब आप साथ मिलकर अपना दरवाज़ा खोलें।" } },
+  { id: "emergency", wash: "#CEE1FD", ink: "#175CD3", amt: 64000, day: 180, years: 1, by: { en: "Nov 2027", hi: "नवंबर 2027" }, title: { en: "Backup fund", hi: "बैकअप फंड" }, line: { en: "So a bad month never turns into a bad year.", hi: "ताकि एक बुरा महीना, बुरा साल न बने।" } },
+  { id: "bike", wash: "#D3F9E4", ink: "#087443", amt: 102000, day: 145, years: 2, by: { en: "Nov 2028", hi: "नवंबर 2028" }, title: { en: "New vehicle", hi: "नई गाड़ी" }, line: { en: "That first ride together, on wheels that are yours.", hi: "पहली सवारी साथ में, अपनी गाड़ी पर।" } },
+  { id: "education", wash: "#D6DDFD", ink: "#3538CD", amt: 201000, day: 115, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Child’s education", hi: "बच्चों की पढ़ाई" }, line: { en: "For the day they walk out of college into their own life.", hi: "उस दिन के लिए, जब वे कॉलेज से अपनी ज़िंदगी में कदम रखें।" } },
+  { id: "wedding", wash: "#FCE2EF", ink: "#C11574", amt: 358000, day: 335, years: 3, by: { en: "Nov 2029", hi: "नवंबर 2029" }, title: { en: "Family wedding", hi: "परिवार में शादी" }, line: { en: "The wedding you’ve pictured since they were little.", hi: "वह शादी, जिसका सपना बचपन से देखा।" } },
+  { id: "home", wash: "#D5F0FE", ink: "#026AA2", amt: 670000, day: 375, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Own home", hi: "अपना घर" }, line: { en: "The day you open your own front door, together.", hi: "वह दिन, जब आप साथ मिलकर अपना दरवाज़ा खोलें।" } },
 ];
 /* the #moments words on goals.html */
 const GSTR = {
   en: { mLabel: "Small today, big tomorrow", mTitle: "Big goals, a day at a time.", mSub: "Pick a goal and Rupyon shows what to put aside each day. These count only what you put in, with prices rising 6% a year.",
-    by: "by", aDay: "a day", years: ["year", "years"], bank: "No lock-in, and always in her name" },
+    by: "by", years: ["year", "years"], put: d => `Put aside <b>${d}</b> a day` },
   hi: { mLabel: "आज थोड़ा, कल बड़ा", mTitle: "बड़े सपने, एक-एक दिन करके।", mSub: "लक्ष्य चुनिए, Rupyon बताएगा रोज़ कितना अलग रखना है। इसमें सिर्फ़ आपकी जमा रकम गिनी गई है, और हर साल 6% महँगाई।",
-    by: "तक", aDay: "रोज़", years: ["साल", "साल"], bank: "कोई लॉक-इन नहीं, और हमेशा उसके नाम पर" },
+    by: "तक", years: ["साल", "साल"], put: d => `रोज़ <b>${d}</b> अलग रखें` },
 };
 const WHO = { en: { maa: "Maa", bahu: "Bahu", self: "Herself" }, hi: { maa: "माँ", bahu: "बहू", self: "अपने लिए" } };
 const UNIT = { en: { day: ["a day", "days"], week: ["a week", "weeks"], month: ["a month", "months"] }, hi: { day: ["रोज़", "दिन"], week: ["हर हफ़्ते", "हफ़्ते"], month: ["हर महीने", "महीने"] } };
@@ -80,16 +81,17 @@ function momentCard(m, i, attrs) {
     <div class="bar" role="img" aria-label="${b}">${Array.from({ length: m.n }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div><p class="build">${b}</p></div>
     <p class="bank">${BANK_ICON}${MSTR[lang].bank}</p></article>`;
 }
-/* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, and what it takes a day */
+/* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, how long it takes (on a five-year scale, so the row
+   compares at a glance) and what it takes a day. Its parts are the card's direct children: the row lines them up across cards (sections.css) */
+const HORIZON = 5;
 function goalCard(g, i, attrs) {
   const w = GSTR[lang], yrs = `${g.years} ${w.years[g.years === 1 ? 0 : 1]}`;
-  const build = lang === "hi" ? `${w.aDay} ${rupee(g.day)}, ${yrs} तक` : `${rupee(g.day)} ${w.aDay} for ${yrs}`;
   const by = lang === "hi" ? `${g.by.hi} ${w.by}` : `${w.by} ${g.by.en}`;
-  return `<article class="moment goal"${attrs || ""} data-i="${i}" style="--wash:${g.wash};--goal:${g.ink}"><div class="art"><span class="who">${g.short[lang]}</span><span class="due">${yrs}</span><img src="assets/goals/goal-${g.id}.webp" alt="" loading="lazy" width="456" height="600"></div>
-    <div class="mbody"><h3 class="mtitle">${g.title[lang]}</h3><p class="mline">${g.line[lang]}</p>
-    <div class="mamt"><span class="amt">${rupee(g.amt)}</span><span class="rdy">${by}</span></div>
-    <div class="bar" role="img" aria-label="${build}">${Array.from({ length: g.years * 4 }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div><p class="build">${build}</p></div>
-    <p class="bank">${BANK_ICON}${w.bank}</p></article>`;
+  return `<article class="moment goal"${attrs || ""} data-i="${i}" style="--wash:${g.wash};--goal:${g.ink}"><div class="art"><img src="assets/goals/goal-${g.id}.webp" alt="" loading="lazy" width="456" height="600"></div>
+    <h3 class="mtitle">${g.title[lang]}</h3><p class="mline">${g.line[lang]}</p>
+    <p class="mamt"><span class="amt">${rupee(g.amt)}</span><span class="rdy">${by}</span></p>
+    <div class="hz"><span class="hzbar" role="img" aria-label="${yrs}">${Array.from({ length: HORIZON }, (_, j) => `<i class="${j < g.years ? "on" : ""}" style="--j:${j}"></i>`).join("")}</span><span class="hzt">${yrs}</span></div>
+    <p class="put">${w.put(rupee(g.day))}</p></article>`;
 }
 const card = (m, i, attrs) => goalsMode ? goalCard(m, i, attrs) : momentCard(m, i, attrs);
 let active = 0, auto = 0, wired = false;
@@ -106,6 +108,9 @@ function layoutFan() {
 }
 function nearestCard() {
   const list = $("moment-list"), lr = list.getBoundingClientRect(), mid = lr.left + lr.width / 2; let best = 0, d = 1e9;
+  /* a row showing several cards: its start is the first card and its end the last, whichever sits mid-screen */
+  if (list.scrollLeft < 2) return 0;
+  if (list.scrollLeft > list.scrollWidth - list.clientWidth - 2) return cardsOf().length - 1;
   cardsOf().forEach((c, i) => { const r = c.getBoundingClientRect(), x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; best = i; } });
   return best;
 }
@@ -255,7 +260,8 @@ function setLang(l) {
 function init(opts = {}) {
   if (started) return; started = true;
   fan = !!opts.fan;
-  if (opts.moments === "goals") { goalsMode = true; LIST = GOALS; Object.keys(GSTR).forEach(l => ["mLabel", "mTitle", "mSub"].forEach(k => { STR[l][k] = GSTR[l][k]; })); }
+  if (opts.moments === "goals") { goalsMode = true; fan = false; LIST = GOALS; Object.keys(GSTR).forEach(l => ["mLabel", "mTitle", "mSub"].forEach(k => { STR[l][k] = GSTR[l][k]; }));
+    const list = $("moment-list"); if (list) { list.classList.add("moments--goals"); list.setAttribute("aria-label", "Goals"); } }
   try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
   if (opts.lang === "en" || opts.lang === "hi") lang = opts.lang;
   document.querySelectorAll(".sec-head").forEach(h => rv(h.children));
