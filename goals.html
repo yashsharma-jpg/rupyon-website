@@ -51,7 +51,10 @@
 .dots { display: none; }
 
 /* the scene: a 360 x 640 world, scaled to fit. Everything in it is placed in that box */
-.world { position: absolute; inset: 0; background: linear-gradient(#FDF5E9, #FBE6C8); clip-path: inset(0 round 0px); }
+/* the box is 9:16 and a phone is taller, so the scene bleeds past it to the frame's edges: its background (the gradient over the box, flat
+   beyond it) and the colour floods reach 400px past every side, and the clip allows them, so no band of page colour shows above or below */
+.world { position: absolute; inset: 0; clip-path: inset(-400px); }
+.world::before { content: ""; position: absolute; inset: -400px; background: linear-gradient(#FDF5E9 400px, #FBE6C8 calc(100% - 400px)); }
 .world > * { position: absolute; }
 .settle { inset: 0; z-index: 30; background: #FDF5E9; opacity: 0; pointer-events: none; } /* the last frames fade this in: the hero ends on the canvas, no colour step at the release */
 /* reduced motion: the opener is a short static stack, each beat's resting frame (built in script) */
@@ -59,7 +62,7 @@
 .opener.static .stage { position: relative; }
 .opener.static > .stage:not(.clone) { display: none; }
 .opener.static .hint, .opener.static .rail { display: none; }
-.flood { inset: 0; clip-path: circle(0% at 50% 50%); }
+.flood { inset: -400px; clip-path: circle(0% at 50% 50%); }
 .frame-title { position: absolute; left: 0; right: 0; top: 30px; margin: 0; text-align: center; font: 600 15px var(--f-head); color: var(--ink); opacity: 0; }
 :root[lang="hi"] .frame-title { font-family: var(--f-deva); }
 
