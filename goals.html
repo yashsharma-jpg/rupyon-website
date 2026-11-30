@@ -129,9 +129,18 @@
 .girl img { width: 100%; height: 100%; max-width: none; }
 .girl .fee { position: absolute; left: 21.78%; top: 52.99%; width: 56.05%; height: 23.89%; display: grid; place-items: end center; padding-bottom: 6%; font: 600 26px var(--f-head); color: var(--ink); }
 
-/* beat 3: the burst, the paid slip (lower than on kiwi.html, clear of the two-line story line) */
-.burst { width: 420px; height: 420px; left: -40px; top: 130px; opacity: 0; z-index: 1; }
-.burst svg { width: 100%; height: 100%; }
+/* the celebration when the money lands, built the way Kiwi celebrates: a peach flood from the phone (#flood-paid, with the other floods),
+   three pulse rings breathing out behind the phone, and the brand's flat shapes (dots, pills, squares, ₹ coins) bursting out round it and
+   settling while the slip is paid. Centred on the phone (170, 341), behind it */
+.cel { left: 170px; top: 341px; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.cel > *, .cel-bits > * { position: absolute; left: 0; top: 0; }
+.cel-ring { width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; border: 3px solid var(--brand-500); opacity: 0; }
+.bit { opacity: 0; }
+.bit.b0 { width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--brand-500); }
+.bit.b1 { width: 6px; height: 18px; margin: -9px -3px; border-radius: 3px; background: var(--brand-300); }
+.bit.b2 { width: 10px; height: 10px; margin: -5px; border-radius: 3px; background: var(--brand-600); }
+.bit.b3 { width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: var(--brand-500); color: #fff; font: 700 12px/22px var(--f-head); text-align: center; box-shadow: inset 0 0 0 2px var(--brand-300); }
+/* beat 3: the paid slip (lower than on kiwi.html, clear of the two-line story line) */
 .slip { width: 76px; left: 268px; top: 104px; z-index: 4; background: #fff; border: 1.5px solid #EAD3B3; border-radius: 6px; overflow: hidden; opacity: 0; box-shadow: 0 12px 24px -14px rgba(26, 19, 16, .35); }
 .slip b { display: block; height: 11px; background: var(--brand-500); }
 .slip i { display: block; height: 3px; margin: 6px 8px 0; border-radius: 2px; background: #EBDDCB; }
@@ -212,6 +221,7 @@
           <div class="world" id="world">
             <div class="flood" id="flood-peach" style="background:#FFEDD5"></div>
             <div class="flood" id="flood-white" style="background:#fff"></div>
+            <div class="flood" id="flood-paid" style="background:#FFEDD5"></div>
             <div class="flood" id="flood-pink" style="background:#FCE7F3"></div>
             <div class="flood" id="flood-cream" style="background:#FDF5E9"></div>
 
@@ -245,7 +255,7 @@
             <div class="girl" id="girl"><img src="assets/dabba/dabba-daughter-slip.png" alt=""><span class="fee">₹1,500</span></div>
             <div id="gtiles"></div>
 
-            <div class="burst" id="burst"><svg viewBox="0 0 420 420" id="burst-svg"></svg></div>
+            <div class="cel" id="cel" aria-hidden="true"><i class="cel-ring"></i><i class="cel-ring"></i><i class="cel-ring"></i><div class="cel-bits" id="cel-bits"></div></div>
             <div class="slip" id="slip"><b></b><i></i><i></i><span>₹1,500</span></div>
             <div class="paid" id="paid"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
@@ -396,8 +406,10 @@ function sceneText() {
   document.querySelectorAll("[data-gby]").forEach(el => { el.textContent = SCENE[lang].by(HG[+el.dataset.gby]); });
   document.querySelectorAll("[data-gput]").forEach(el => { el.innerHTML = SCENE[lang].put(HG[+el.dataset.gput]); });
 }
-$("burst-svg").innerHTML = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, r1 = 70, r2 = i % 2 ? 150 : 190;
-  return `<line x1="${210 + Math.cos(a) * r1}" y1="${210 + Math.sin(a) * r1}" x2="${210 + Math.cos(a) * r2}" y2="${210 + Math.sin(a) * r2}" stroke="${i % 2 ? "#FED7AA" : "#F97316"}" stroke-width="${i % 2 ? 6 : 8}" stroke-linecap="round"/>`; }).join("");
+/* the celebration's shapes: fourteen round the phone on an ellipse (it is tall), turning as they fly, every fourth a ₹ coin */
+const BITS = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2 + (i % 2 ? .13 : -.09), rx = 150 + (i % 3) * 12;
+  return { k: i % 4, x: Math.round(Math.cos(a) * rx), y: Math.round(Math.sin(a) * rx * 1.42), r: Math.round(a * 180 / Math.PI) + 90 }; });
+$("cel-bits").innerHTML = BITS.map(b => `<i class="bit b${b.k}">${b.k === 3 ? "₹" : ""}</i>`).join("");
 
 /* the 360 x 640 world, scaled to fit its frame */
 const frame = $("frame"), fit = $("fit");
@@ -415,6 +427,17 @@ gsap.set(["#tin", "#pill", "#shadow"], { y: 0 });
 const tl = gsap.timeline({ paused: true, defaults: { ease: io } });
 const count = { n: 1 };
 const flood = (id, x, y) => gsap.fromTo(id, { clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(150% at ${x}% ${y}%)`, ease: io, immediateRender: false });
+/* the celebration (see .cel): the peach flood from the phone, three pulses one after another, the shapes out and settled; they leave as the next beat starts */
+function celebrate(P, a) {
+  tl.add(flood("#flood-paid", 49, 51.5).duration(span(P, a, a + .16)), at(P, a));
+  gsap.utils.toArray("#cel .cel-ring").forEach((r, k) => { const t = a + .02 + k * .045;
+    tl.fromTo(r, { scale: .5 }, { scale: 2.3, ease: "power2.out", duration: span(P, 0, .16), immediateRender: false }, at(P, t))
+      .fromTo(r, { opacity: 0 }, { opacity: .7, ease: "none", duration: span(P, 0, .02), immediateRender: false }, at(P, t))
+      .to(r, { opacity: 0, ease: "power1.in", duration: span(P, 0, .12) }, at(P, t + .03)); });
+  gsap.utils.toArray("#cel-bits .bit").forEach((el, i) => { const b = BITS[i];
+    tl.fromTo(el, { x: 0, y: 0, scale: .4, opacity: 0, rotation: b.r - 140 }, { x: b.x, y: b.y, scale: 1, opacity: 1, rotation: b.r, ease: "power3.out", duration: span(P, 0, .16), immediateRender: false }, at(P, a + .04 + (i % 5) * .006)); });
+  tl.to("#cel-bits .bit", { opacity: 0, scale: .6, duration: span(P + 1, 0, .12) }, at(P + 1, 0));
+}
 const page = (out, inn, i, a, b) => tl.to(out, { xPercent: -28, ease: "power2.inOut", duration: span(i, a, b) }, at(i, a))
   .to(inn, { xPercent: 0, ease: "power2.inOut", duration: span(i, a, b) }, at(i, a));
 const press = (sel, i, a) => tl.to(sel, { opacity: .55, ease: "power1.out", duration: span(i, 0, .05) }, at(i, a)).to(sel, { opacity: 0, ease: "power1.in", duration: span(i, 0, .05) }, at(i, a + .08));
@@ -446,7 +469,7 @@ tl.to("#lid", { y: 0, x: 0, rotation: 0, duration: span(1, .48, .53) }, at(1, .4
   .fromTo("#pgs", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(150% at 50% 50%)", ease: "power2.inOut", duration: span(1, .72, .82), immediateRender: false }, at(1, .72))
   .fromTo("#hand-hold", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out", duration: span(1, .74, .86), immediateRender: false }, at(1, .74))
 /* 3 the everyday save, in one beat: white floods up, the phone drops away, her daughter brings the fee slip; the phone comes back in her thumb's
-   pose on Withdraw (out of sight the app moved on and the thumb hand took over), Continue is pressed, Money credited, a burst, the slip is paid */
+   pose on Withdraw (out of sight the app moved on and the thumb hand took over), Continue is pressed, Money credited, the celebration, the slip is paid */
   .add(flood("#flood-white", 50, 100).duration(span(2, 0, .2)), at(2, 0))
   .to("#rig", { y: 720, ease: "power3.in", duration: span(2, 0, .18) }, at(2, 0))
   .to("#hand-hold", { opacity: 0, duration: span(2, .2, .21) }, at(2, .2))
@@ -458,9 +481,8 @@ tl.to("#lid", { y: 0, x: 0, rotation: 0, duration: span(1, .48, .53) }, at(1, .4
   .fromTo("#rig", { y: 720 }, { y: 0, ease: out, duration: span(2, .4, .56), immediateRender: false }, at(2, .4));
 tapAt("#tap-red", 2, .6); press("#press-red", 2, .62);
 page("#pg-red", "#pg-done", 2, .68, .8);
-tl.fromTo("#burst", { opacity: 0, scale: .55, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, ease: out, duration: span(2, .76, .86) }, at(2, .76))
-  .to("#burst", { opacity: 0, scale: 1.12, duration: span(2, .86, .93) }, at(2, .86))
-  .fromTo("#slip", { opacity: 0, x: 30, y: 24, rotation: 12, scale: .85 }, { opacity: 1, x: 0, y: 0, rotation: 4, scale: 1, ease: out, duration: span(2, .78, .88) }, at(2, .78))
+celebrate(2, 0.7);
+tl.fromTo("#slip", { opacity: 0, x: 30, y: 24, rotation: 12, scale: .85 }, { opacity: 1, x: 0, y: 0, rotation: 4, scale: 1, ease: out, duration: span(2, .78, .88) }, at(2, .78))
   .fromTo("#paid", { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, ease: "back.out(2)", duration: span(2, .88, .92) }, at(2, .88))
 /* 4 the slip leaves; pink floods in; the app pushes on to Plan a goal (the family wedding, ₹335 a day), and her goals pop out round the phone */
   .to(["#slip", "#paid"], { y: "+=40", opacity: 0, duration: span(3, 0, .14) }, at(3, 0))

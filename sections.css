@@ -226,52 +226,42 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
   .moments--fan .moment, .moments--fan .moment > * { transition: opacity .2s ease; }
 }
 
-/* goal cards (goals.html, RupyonSections.init({ moments: "goals" }), which adds .moments--goals): compact cards that drift up on their own
-   inside a window that fades at its top and bottom. One lane on a phone; two from 900px, the second going the other way; from 1100px the
-   heading sits beside them. Each card: the app's arch-tile scene, the title and its line, what the goal costs then, its horizon on a
-   five-year scale, and the daily ask, all in the goal's own colour */
-.moments.moments--goals { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; height: 560px; overflow: hidden; margin: 0; padding: 0; }
+/* goal cards (goals.html, RupyonSections.init({ moments: "goals" }), which adds .moments--goals): one row, edge to edge, drifting left on its
+   own and fading at both ends. The row is a grid and every card's parts sit on its rows (subgrid), so titles, amounts, timelines and the
+   daily ask line up across the cards whatever the text length. Each card: the app's arch-tile scene, the title and its line, what the goal
+   costs then, its horizon on a five-year scale, and the daily ask, all in the goal's own colour */
+.moments.moments--goals { position: relative; display: block; overflow: visible; margin: 0 calc(var(--br, var(--gutter)) * -1) 0 calc(var(--bl, var(--gutter)) * -1); padding: 0 0 56px; } /* --bl, --br: set by sections.js */
 .moments--goals + .mdots { display: none; }
-.lane { min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent); }
-.lane--down { display: none; }
-.track { display: flex; flex-direction: column; animation: lane-up 52s linear infinite; }
-.lane--down .track { animation-duration: 60s; animation-direction: reverse; }
-@keyframes lane-up { to { transform: translateY(-50%); } }
+.lane { overflow: hidden; padding: 8px 0 8px var(--bl, var(--gutter));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: 296px; grid-template-rows: repeat(6, auto); width: max-content; animation: lane-left 52s linear infinite; }
+@keyframes lane-left { to { transform: translateX(-50%); } }
 .moments--goals.paused .track, .moments--goals.held .track, .moments--goals.off .track, .moments--goals:focus-within .track { animation-play-state: paused; }
 @media (hover: hover) and (pointer: fine) { .moments--goals:hover .track { animation-play-state: paused; } }
-.moment.goal { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "art title" "art line" "amt amt" "hz hz" "put put"; grid-template-rows: auto 1fr; column-gap: 14px;
-  margin-bottom: 16px; padding: 12px 14px 14px; scroll-snap-align: none; }
-.moment.goal .art { grid-area: art; width: 96px; aspect-ratio: 4 / 5; background: var(--wash); border-radius: 12px; }
+.moments--goals .moment.goal { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; margin-right: 16px; padding: 12px 16px 16px; scroll-snap-align: start; }
+.moment.goal .art { aspect-ratio: 5 / 4; margin: 0 -4px 16px; background: var(--wash); }
 .moment.goal .art::after { display: none; }
-.moment.goal .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 78%; } /* the tiles' people stand low in the frame */
-.moment.goal .mtitle { grid-area: title; align-self: end; margin-top: 2px; }
-.moment.goal .mline { grid-area: line; align-self: start; margin-top: 4px; font-size: 14px; line-height: 20px; }
-:root[lang="hi"] .moment.goal .mline { line-height: 22px; }
-.moment.goal .mamt { grid-area: amt; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-top: 14px; }
-.moment.goal .amt { font-size: 30px; color: var(--goal); }
+.moment.goal .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 80%; } /* the tiles' people stand low in the frame */
+.moment.goal .mtitle { align-self: start; }
+.moment.goal .mline { align-self: start; margin-top: 4px; }
+.moment.goal .mamt { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 16px; }
+.moment.goal .amt { color: var(--goal); }
 .moment.goal .rdy { color: var(--ink-2); font-weight: 500; }
-.hz { grid-area: hz; display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.hz { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
 .hzbar { flex: 1; display: flex; gap: 3px; height: 8px; }
 .hzbar i { flex: 1; border-radius: 3px; background: var(--wash); }
 .hzbar i.on { background: var(--goal); }
 .hzt { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.put { grid-area: put; justify-self: start; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
+.put { align-self: end; justify-self: start; margin-top: 16px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
 .put b { font-weight: 700; color: var(--goal); }
-/* the pause button: 40px to tap, in the bottom corner, outside the lanes' fade */
-.lane-pause { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--brand-100); border-radius: 50%;
-  background: rgba(255, 255, 255, .92); color: var(--ink); cursor: pointer; box-shadow: 0 6px 16px -8px rgba(26, 19, 16, .3); }
+/* the pause button: 40px to tap, under the row at its right, in line with the page's edge */
+.lane-pause { position: absolute; right: var(--br, var(--gutter)); bottom: 0; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--brand-100); border-radius: 50%;
+  background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 6px 16px -8px rgba(26, 19, 16, .3); }
 .lane-pause:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-@media (min-width: 900px) {
-  .moments.moments--goals { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 620px; }
-  .lane--down { display: block; }
-}
-@media (min-width: 1100px) {
-  #moments .sec-in:has(> .moments--goals) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 64px; }
-}
-/* reduced motion: the lanes stand still, the copies go, and the first lane scrolls by hand */
+@media (min-width: 900px) { .track { grid-auto-columns: 316px; } }
+/* reduced motion: the row stands still, the copies go, and it scrolls by hand */
 @media (prefers-reduced-motion: reduce) {
   .track { animation: none; }
-  .moments.moments--goals { grid-template-columns: minmax(0, 1fr); }
-  .lane { overflow-y: auto; }
-  .lane--down, .lane-pause, .moment.goal[aria-hidden="true"] { display: none; }
+  .lane { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline-start: var(--bl, var(--gutter)); scrollbar-width: none; }
+  .lane-pause, .moment.goal[aria-hidden="true"] { display: none; }
 }

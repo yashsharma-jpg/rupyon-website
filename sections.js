@@ -82,7 +82,8 @@ function momentCard(m, i, attrs) {
     <p class="bank">${BANK_ICON}${MSTR[lang].bank}</p></article>`;
 }
 /* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, how long it takes (on a five-year scale, so the cards
-   compare at a glance) and what it takes a day. The cards drift upward on their own in lanes (goalLanes below) */
+   compare at a glance) and what it takes a day. Its parts are the card's direct children, so the row lines them up across cards (sections.css);
+   the row drifts sideways on its own (goalLanes below) */
 const HORIZON = 5;
 function goalCard(g, i, attrs = "") {
   const w = GSTR[lang], yrs = `${g.years} ${w.years[g.years === 1 ? 0 : 1]}`;
@@ -93,17 +94,15 @@ function goalCard(g, i, attrs = "") {
     <div class="hz"><span class="hzbar" role="img" aria-label="${yrs}">${Array.from({ length: HORIZON }, (_, j) => `<i class="${j < g.years ? "on" : ""}" style="--j:${j}"></i>`).join("")}</span><span class="hzt">${yrs}</span></div>
     <p class="put">${w.put(rupee(g.day))}</p></article>`;
 }
-/* the goals drift up on their own, a slow constant crawl (CSS, off the main thread): one lane on a phone, two from 900px going opposite ways,
-   each starting from a different goal. Each lane holds its cards twice, the copy hidden from screen readers, so it loops without a seam.
-   Hover, touch or focus pause it, as does the pause button, and it stops off-screen. Under reduced motion it stands still and scrolls by hand */
-const LANES = [[0, 1, 2, 3, 4], [3, 4, 0, 1, 2]];
+/* the goals drift sideways on their own, a slow constant crawl to the left (CSS, off the main thread), in one row that runs edge to edge.
+   The row holds its cards twice, the copy hidden from screen readers, so it loops without a seam. Hover, touch or focus pause it, as
+   does the pause button, and it stops off-screen. Under reduced motion it stands still and scrolls by hand */
 let lanePaused = false;
 const PLAY_ICON = '<path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/>', PAUSE_ICON = '<path d="M4 2.5h2v9H4zM8 2.5h2v9H8z" fill="currentColor"/>';
 function goalLanes() {
-  const set = order => order.map(i => goalCard(LIST[i], i)).join("");
-  const copy = order => order.map(i => goalCard(LIST[i], i, ' aria-hidden="true" inert')).join("");
   const w = GSTR[lang];
-  return LANES.map((o, k) => `<div class="lane${k ? " lane--down" : ""}"${k ? ' aria-hidden="true"' : ""}><div class="track">${k ? copy(o) : set(o)}${copy(o)}</div></div>`).join("")
+  const set = LIST.map((g, i) => goalCard(g, i)).join(""), copy = LIST.map((g, i) => goalCard(g, i, ' aria-hidden="true" inert')).join("");
+  return `<div class="lane"><div class="track">${set}${copy}</div></div>`
     + `<button type="button" class="lane-pause" aria-pressed="${lanePaused}" aria-label="${lanePaused ? w.play : w.pause}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${lanePaused ? PLAY_ICON : PAUSE_ICON}</svg></button>`;
 }
 const card = (m, i, attrs) => goalsMode ? goalCard(m, i, attrs) : momentCard(m, i, attrs);
@@ -155,6 +154,10 @@ function wireMoments() {
     const hold = v => () => list.classList.toggle("held", v);
     list.addEventListener("touchstart", hold(true), { passive: true }); list.addEventListener("touchend", hold(false)); list.addEventListener("touchcancel", hold(false));
     if ("IntersectionObserver" in window) new IntersectionObserver(es => list.classList.toggle("off", !es[es.length - 1].isIntersecting)).observe(list);
+    /* the row runs to the section's edges: how far its column sits from each edge (the section's padding is not even), for sections.css */
+    const sec = $("moments"), bleed = () => { const a = sec.getBoundingClientRect(), b = list.parentElement.getBoundingClientRect();
+      list.style.setProperty("--bl", Math.round(b.left - a.left) + "px"); list.style.setProperty("--br", Math.round(a.right - b.right) + "px"); };
+    bleed(); if ("ResizeObserver" in window) new ResizeObserver(bleed).observe(sec);
     return;
   }
   if (fan) {
