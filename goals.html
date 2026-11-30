@@ -85,13 +85,13 @@
 .pulse i:nth-child(3) { animation-delay: 1.6s; }
 @keyframes ring { 0% { transform: scale(.55); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
 
-/* beat 2: the tin on a pill that rounds into a circle */
+/* beat 2: the glass jar (still .tin, as on kiwi.html) on a pill that rounds into a circle */
 .pill { width: 290px; height: 290px; left: 35px; top: 175px; background: #fff; border: 0; box-shadow: 0 20px 40px -24px rgba(26, 19, 16, .25); clip-path: inset(70px 0 round 75px); opacity: 0; }
 .tin { width: 170px; height: 170px; left: 95px; top: 244px; opacity: 0; z-index: 3; }
 .tin img { position: absolute; display: block; max-width: none; }
 .tin .body { inset: 0; width: 100%; height: 100%; }
 .tin .lid, .tin .notes { position: absolute; }
-.tin .lid { left: -25%; top: -36.33%; width: 150%; height: 100%; transform-origin: 50% 59%; }
+.tin .lid { left: -25%; top: -31.6%; width: 150%; height: 100%; transform-origin: 50% 59%; } /* the glass jar's orange lid, its skirt over the jar's orange rim */
 .tin .notes { left: 10%; right: 10%; top: -160%; height: 181.3%; overflow: hidden; }
 .tin .notes img { left: 50%; top: 0; width: 46%; margin-left: -23%; }
 .shadow { width: 130px; height: 14px; left: 115px; top: 397px; border-radius: 50%; background: rgba(26, 19, 16, .12); opacity: 0; }
@@ -221,8 +221,8 @@
             <div class="shadow" id="shadow"></div>
             <div class="tin" id="tin">
               <div class="notes" id="notes"></div>
-              <img class="body" src="assets/dabba/dabba-tin-body.png" alt="">
-              <div class="lid" id="lid"><img src="assets/dabba/dabba-tin-lid-steel.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img id="lid-orange" src="assets/dabba/dabba-tin-lid-orange.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></div>
+              <img class="body" src="assets/dabba/savings-glass-jar.webp" alt="">
+              <div class="lid" id="lid"><img src="assets/dabba/savings-glass-jar-lid.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%"></div>
             </div>
             <div class="day" id="day"><b data-s="day">DAY</b><span id="day-n">1</span></div>
 
@@ -421,8 +421,8 @@ gsap.set(["#pg-red", "#pg-done", "#pg-goal"], { xPercent: 100 });
 
 /* 1 the mark, inside its orbit of words; the pulses start */
 tl.to("#pulse", { opacity: .7, duration: span(0, .3, .8) }, at(0, .3))
-/* 2 the mark steps back; the tin rises onto a pill that rounds into a circle; notes drop in, the days count to 90; then the lid closes,
-   peach floods in, her phone rises dark, the tin lands on it and turns into the app (her SIPs, ₹9,000 in 90 days), and her hand comes round it */
+/* 2 the mark steps back; the glass jar rises onto a pill that rounds into a circle; notes drop in, the days count to 90; then the lid closes,
+   peach floods in, her phone rises dark, the jar lands on it and turns into the app (her SIPs, ₹9,000 in 90 days), and her hand comes round it */
   .to("#mark", { scale: .4, x: 112, y: -175, opacity: 0, duration: span(1, 0, .16) }, at(1, 0))
   .to("#orbit", { scale: 1.15, opacity: 0, duration: span(1, 0, .14) }, at(1, 0))
   .to("#pulse", { opacity: 0, duration: span(1, 0, .08) }, at(1, 0))
@@ -435,7 +435,6 @@ tl.to("#pulse", { opacity: .7, duration: span(0, .3, .8) }, at(0, .3))
   .to(count, { n: 90, ease: "power2.in", duration: span(1, .22, .46), onUpdate: () => { $("day-n").textContent = Math.round(count.n); } }, at(1, .22));
 [...$("notes").children].forEach((n, i) => tl.to(n, { y: 330, ease: "power2.in", duration: span(1, 0, .09) }, at(1, .24 + i * .05)));
 tl.to("#lid", { y: 0, x: 0, rotation: 0, duration: span(1, .48, .53) }, at(1, .48))
-  .to("#lid-orange", { opacity: 1, duration: span(1, .5, .55) }, at(1, .5))
   .add(flood("#flood-peach", 50, 52).duration(span(1, .5, .66)), at(1, .5))
   .to(["#pill", "#shadow", "#day"], { opacity: 0, duration: span(1, .52, .6) }, at(1, .52))
   .to("#rig", { y: 0, ease: out, duration: span(1, .54, .7) }, at(1, .54))
@@ -573,7 +572,7 @@ addEventListener("message", e => {
 });
 if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
 
-[ART + "dabba-tin-body.png", ART + "dabba-tin-lid-orange.png", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", "assets/screens/goal-plan.jpg"]
+[ART + "savings-glass-jar.webp", ART + "savings-glass-jar-lid.webp", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", "assets/screens/goal-plan.jpg"]
   .concat(HG.map(g => `assets/goals/goal-${g.id}.webp`)).forEach(s => { new Image().src = s; });
 RupyonSections.init({ fan: true, moments: "goals" });
 applyLang(lang);
