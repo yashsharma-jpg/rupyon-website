@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="sections.css">
+<link rel="stylesheet" href="sections.css?v=3">
 <style>
 /* Rupyon site, variation "Her name on it": the mutual fund story. Kiwi's engine (GSAP ScrollTrigger, one scrubbed timeline, so it plays backwards too)
    on a tabletop of paper sheets. A camera glides over the table from sheet to sheet: Maa's tin, the blank ledger, the pot many women put ₹100 into,
@@ -448,17 +448,18 @@
 </footer>
 <!-- sections:end -->
 
-<script src="lang.js"></script>
-<script src="words/en.js"></script>
-<script src="words/hi.js"></script>
-<script src="words/mr.js"></script>
-<script src="words/gu.js"></script>
-<script src="words/ta.js"></script>
-<script src="words/te.js"></script>
-<script src="words/kn.js"></script>
-<script src="words/bn.js"></script>
-<script src="variant.js"></script>
-<script src="sections.js"></script>
+<!-- ?v= on the shared files: bump it when they change, so a browser that kept an older copy (sections.js went months unchanged) fetches the new one -->
+<script src="lang.js?v=3"></script>
+<script src="words/en.js?v=3"></script>
+<script src="words/hi.js?v=3"></script>
+<script src="words/mr.js?v=3"></script>
+<script src="words/gu.js?v=3"></script>
+<script src="words/ta.js?v=3"></script>
+<script src="words/te.js?v=3"></script>
+<script src="words/kn.js?v=3"></script>
+<script src="words/bn.js?v=3"></script>
+<script src="variant.js?v=3"></script>
+<script src="sections.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
