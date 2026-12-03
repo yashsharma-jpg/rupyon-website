@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="sections.css?v=8">
+<link rel="stylesheet" href="sections.css?v=9">
 <style>
 /* Rupyon site, variation "Her name on it": the mutual fund story. Kiwi's engine (GSAP ScrollTrigger, one scrubbed timeline, so it plays backwards too)
-   on a tabletop of paper sheets. A camera glides over the table from sheet to sheet: Maa's tin, the blank ledger, the pot many women put ₹100 into,
+   on a tabletop of paper sheets. A camera glides over the table from sheet to sheet: Maa's jar, the blank ledger, the pot many women put ₹100 into,
    her units, the rule book, the desks (who runs the pot, who holds the money, Rupyon holds none), the register with her name, the price and the exit.
    Every word on a sheet is live HTML text, never baked into art. Art that is not drawn yet (assets/story/, see rupyon-story-art-prompts.md) is drawn
    here in SVG and CSS and swaps for the file when it appears (swapArt). Tokens, buttons, nav and every section live in sections.css. */
@@ -77,13 +77,17 @@
 :root:not([lang="en"]) .t, :root:not([lang="en"]) .stamp, :root:not([lang="en"]) .tagtxt { font-family: var(--f-script); line-height: 1.6; letter-spacing: 0; }
 .drw > svg, .drw > img { display: block; width: 100%; height: 100%; }
 
-/* beat 1: the tin on its shelf, the tape with her name, the day counter */
+/* beat 1: the jar on its shelf, the tape with her name, the day counter */
 .tin { position: absolute; width: var(--s); height: var(--s); }
 .tin img { position: absolute; display: block; max-width: none; }
 .tin .body { inset: 0; width: 100%; height: 100%; }
 .tin .nts { position: absolute; inset: 0; }
 .tin .nts img { top: -1%; width: 43%; transform-origin: 50% 90%; }
 .tin .lid { left: 0; top: 0; }
+/* the glass jar (as in goals.html): its art already holds notes, so new ones drop into its mouth and are clipped at the rim (21% down),
+   resting with their tops showing; the box reaches up above the jar so a note can fall in from there */
+.jar .nts { left: 30%; right: 30%; top: -60%; bottom: auto; height: 81.3%; overflow: hidden; }
+.jar .nts img { top: 74%; width: 46%; }
 .shelf1 { left: 0; top: 177px; width: 300px; height: 200px; }
 .maa { left: 108px; top: 196px; width: 84px; padding: 4px 0; text-align: center; background: rgba(250, 205, 140, .92); rotate: -4deg; font: 600 15px/1.2 var(--f-head); color: var(--ink); z-index: 4; box-shadow: 0 1px 2px rgba(26, 19, 16, .15); }
 :root:not([lang="en"]) .maa { font-family: var(--f-script); }
@@ -283,11 +287,11 @@
           <div class="world" id="world">
             <div class="cam" id="cam"><div class="table" id="table">
 
-              <!-- 1 · the tin -->
+              <!-- 1 · the jar -->
               <div class="pos" id="p-t1" data-b="1"><div class="sheet" id="t1"><i class="sh"></i><i class="tape"></i>
                 <div class="drw shelf1"><img src="assets/dabba/dabba-shelf.png" alt="" style="width:100%;height:100%"></div>
-                <div class="tin" id="tin1" style="--s:150px;left:75px;top:120px"><div class="nts" id="nts1"></div><img class="body" src="assets/dabba/dabba-tin-body.png" alt=""></div>
-                <img class="tin-lid" src="assets/dabba/dabba-tin-lid-steel.png" alt="" style="position:absolute;left:176px;top:196px;width:112px;rotate:-24deg;z-index:2">
+                <div class="tin jar" id="tin1" style="--s:150px;left:75px;top:120px"><div class="nts" id="nts1"></div><img class="body" src="assets/dabba/savings-glass-jar.webp" alt=""></div>
+                <img class="tin-lid" src="assets/dabba/savings-glass-jar-lid.webp" alt="" style="position:absolute;left:150px;top:206px;width:150px;rotate:-14deg;z-index:2">
                 <div class="maa" data-w="maa">Maa</div>
                 <div class="day" id="day"><b data-w="day">DAY</b><span id="day-n">1</span></div>
               </div></div>
@@ -298,7 +302,7 @@
               </div></div>
               <div class="pos" id="p-t2" data-b="2f"><div class="sheet" id="t2"><i class="sh" id="t2sh"></i><i class="tape"></i>
                 <div class="dgirl" id="dg"><img src="assets/dabba/dabba-daughter-slip.png" alt=""><span class="fee">₹1,500</span></div>
-                <div class="tin" id="tin2" style="--s:110px;left:176px;top:90px"><div class="nts" id="nts2"></div><img class="body" src="assets/dabba/dabba-tin-body.png" alt=""><img class="lid" id="lid2" src="assets/dabba/dabba-tin-lid-steel.png" alt="" style="left:-18%;top:-26%;width:136%;height:auto;transform-origin:50% 70%"></div>
+                <div class="tin jar" id="tin2" style="--s:110px;left:176px;top:90px"><div class="nts" id="nts2"></div><img class="body" src="assets/dabba/savings-glass-jar.webp" alt=""><img class="lid" id="lid2" src="assets/dabba/savings-glass-jar-lid.webp" alt="" style="left:-25%;top:-31.6%;width:150%;height:100%;transform-origin:50% 59%"></div>
                 <img class="fan2" src="assets/dabba/dabba-note-flat.png" alt="" style="left:160px;top:236px;rotate:-12deg"><img class="fan2" src="assets/dabba/dabba-note-flat.png" alt="" style="left:190px;top:256px;rotate:2deg"><img class="fan2" src="assets/dabba/dabba-note-flat.png" alt="" style="left:178px;top:284px;rotate:12deg">
               </div></div>
 
@@ -474,17 +478,17 @@
 <!-- sections:end -->
 
 <!-- ?v= on the shared files: bump it when they change, so a browser that kept an older copy (sections.js went months unchanged) fetches the new one -->
-<script src="lang.js?v=8"></script>
-<script src="words/en.js?v=8"></script>
-<script src="words/hi.js?v=8"></script>
-<script src="words/mr.js?v=8"></script>
-<script src="words/gu.js?v=8"></script>
-<script src="words/ta.js?v=8"></script>
-<script src="words/te.js?v=8"></script>
-<script src="words/kn.js?v=8"></script>
-<script src="words/bn.js?v=8"></script>
-<script src="variant.js?v=8"></script>
-<script src="sections.js?v=8"></script>
+<script src="lang.js?v=9"></script>
+<script src="words/en.js?v=9"></script>
+<script src="words/hi.js?v=9"></script>
+<script src="words/mr.js?v=9"></script>
+<script src="words/gu.js?v=9"></script>
+<script src="words/ta.js?v=9"></script>
+<script src="words/te.js?v=9"></script>
+<script src="words/kn.js?v=9"></script>
+<script src="words/bn.js?v=9"></script>
+<script src="variant.js?v=9"></script>
+<script src="sections.js?v=9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -521,9 +525,9 @@ $("opener").style.height = SUM * 50 + "svh";
 
 /* ---------- the scene's fixed parts ---------- */
 const ART = "assets/dabba/";
-/* nine rolled notes stand in the tin, tops above the rim, one for every ten days */
+/* nine rolled notes go into the jar, tops showing in its mouth, one for every ten days */
 const NOTE_L = [8, 17, 26, 35, 44, 53, 60, 12, 40], NOTE_R = [-14, -9, -4, 0, 4, 8, 13, -2, 6], NOTE_T = [2, -1, 1, -2, 0, -1, 2, -3, -4];
-$("nts1").innerHTML = NOTE_L.map((l, i) => `<img src="${ART}dabba-note-rolled.png" alt="" style="left:${l}%;top:${NOTE_T[i]}%;rotate:${NOTE_R[i]}deg">`).join("");
+$("nts1").innerHTML = NOTE_L.map((l, i) => `<img src="${ART}dabba-note-rolled.png" alt="" style="left:${l}%;top:${74 + NOTE_T[i]}%;rotate:${NOTE_R[i]}deg">`).join(""); // 74%: resting in the jar's mouth (.jar .nts)
 $("nts2").innerHTML = [10, 28, 46].map((l, i) => `<img src="${ART}dabba-note-rolled.png" alt="" style="left:${l}%;rotate:${[-8, 0, 8][i]}deg">`).join("");
 const TICKW = [62, 48, 70, 40, 58, 52];
 $("rpage").innerHTML = TICKW.map(w => `<div class="tk"><span class="tkb"><svg class="tick" viewBox="0 0 17 17"><path d="M3.5 8.8l3.2 3.2 6.8-7" stroke="#F97316" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i class="tkbar" style="width:${w}px"></i></div>`).join("");
@@ -571,7 +575,7 @@ function glide(i, a, b, s, e, lift = .91) {
 }
 const count = { n: 1 };
 
-/* 1 · the tin: nine notes fall in, one for every ten days, the counter runs to 90 */
+/* 1 · the jar: nine notes fall in, one for every ten days, the counter runs to 90 */
 const N1 = [...$("nts1").children];
 N1.forEach((n, k) => { const a = .06 + k * .08;
   F(n, { y: -70, opacity: 0 }, { y: 0, opacity: 1 }, 0, a, a + .09, "power2.in");
@@ -579,7 +583,7 @@ N1.forEach((n, k) => { const a = .06 + k * .08;
 tl.to(count, { n: 90, ease: "power1.in", duration: span(0, .06, .8) }, at(0, .06));
 const paintDay = () => { $("day-n").textContent = Math.round(count.n); }; // read from the scroll's own update too: a jump past the tween does not fire its callback
 
-/* 2 · the fee, and the tin has no record: the sheet lifts off to show a blank ledger */
+/* 2 · the fee, and the jar has no record: the sheet lifts off to show a blank ledger */
 glide(1, 0, .32, 0, 1);
 F("#dg", { x: -12, opacity: 0 }, { x: 0, opacity: 1 }, 1, .34, .44);
 F("#lid2", { y: 0, rotation: 0 }, { y: -22, rotation: -18 }, 1, .42, .50, "power2.out");
@@ -766,7 +770,7 @@ addEventListener("message", e => {
 });
 if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
 
-[ART + "dabba-tin-body.png", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", ART + "dabba-note-flat.png"].forEach(s => { new Image().src = s; });
+[ART + "savings-glass-jar.webp", ART + "savings-glass-jar-lid.webp", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", ART + "dabba-note-flat.png"].forEach(s => { new Image().src = s; });
 swapArt();
 RupyonSections.init({ moments: "stats" });
 RupyonLang.set(lang); applyLang(lang); setCopy(0, true);

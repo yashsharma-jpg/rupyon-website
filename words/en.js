@@ -332,8 +332,8 @@ RupyonLang.add("en", {
   story: {
     note: "The mutual fund story (story.html), nine beats on a tabletop of paper sheets. lines[beat] is one or two short sentences: the second rises under the first (keep them as two sentences). The pot is a big steel pot that many women drop ₹100 slips into; \"pot\", \"units\", \"fund house\", \"registrar\", \"Recorded\" and \"KYC\" need one local word each, used the same everywhere. (HG) \"Maa hai na\" is brand. Never say safe, protected, guaranteed or insured: a mutual fund can go up or down (beat 8 says so). \"Rupyon passes her order\" means Rupyon only relays her instruction; it never holds money (compliance line: keep it literal). Short lines: Tamil, Telugu, Kannada and Bengali run 30 to 40% longer, so recast, do not translate word for word.",
     lines: [
-      ["Ninety days of ₹100. Maa’s tin."],
-      ["Friday, the fee. Out comes the tin.", "The tin knows the notes. Not whose."],
+      ["Ninety days of ₹100. Maa’s jar."],
+      ["Friday, the fee. Out comes the jar.", "The jar knows the notes. Not whose."],
       ["Many women. ₹100 each. One pot.", "That pot is a mutual fund."],
       ["Her ₹100 buys units.", "Units are her share of the pot."],
       ["₹100 follows the same rulebook as ₹1 crore."],
@@ -342,7 +342,7 @@ RupyonLang.add("en", {
       ["The price moves. Up some days, down some days.", "Friday: out in 1 to 3 working days."],
       ["Her name on it. Maa hai na.", "She is not the only one."],
     ],
-    names: ["Maa’s tin", "The fee", "One pot", "Units", "Rulebook", "Keeper", "Her name", "Price and exit", "Not the only one"],
+    names: ["Maa’s jar", "The fee", "One pot", "Units", "Rulebook", "Keeper", "Her name", "Price and exit", "Not the only one"],
     fine: "1 to 3 working days for most funds",
     scroll: "Scroll",
     sheet: {
@@ -367,7 +367,7 @@ RupyonLang.add("en", {
       bank: "Her own bank",
       paid: "Paid",
     },
-    sheetNote: "Labels on the paper sheets, stamps and tags. They are live text, so any script wraps. [Fund name] is a placeholder for the real scheme name. maa is her name on the tin and on the register: an illustration, not a customer.",
+    sheetNote: "Labels on the paper sheets, stamps and tags. They are live text, so any script wraps. [Fund name] is a placeholder for the real scheme name. maa is her name on the jar and on the register: an illustration, not a customer.",
   },
   stats: {
     note: "The stats section under the story hero (story.html only). Each tile: lead is her moment (one short sentence); pre is a small word above the number (About); unit follows the number; line completes the fact; asof goes into tpl.source with the source name (a proper noun, kept in English by the page). Figures are fixed in sections.js: keep numerals Latin, say crore in your own word. Not a promise of anything: these only say who invests today. Accounts are not people (accounts tile). \"She thought it was only for men\" is a generic framing, not a quote: recast if it sounds mocking in your language.",
