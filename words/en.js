@@ -349,7 +349,7 @@ RupyonLang.add("en", {
       maa: "Maa",
       day: "DAY",
       whose: "Whose? When?",
-      pot: "[Fund name], Liquid fund",
+      pot: "Liquid fund",
       house: "Fund house runs the pot.",
       receipt: "₹100 in",
       from: "From your UPI",

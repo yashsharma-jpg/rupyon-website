@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="sections.css?v=6">
+<link rel="stylesheet" href="sections.css?v=8">
 <style>
 /* Rupyon site, variation "Her name on it": the mutual fund story. Kiwi's engine (GSAP ScrollTrigger, one scrubbed timeline, so it plays backwards too)
    on a tabletop of paper sheets. A camera glides over the table from sheet to sheet: Maa's tin, the blank ledger, the pot many women put ₹100 into,
@@ -18,12 +18,15 @@
 
 /* ---------- words that rise into place ---------- */
 .rise .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
-.rise .w > span { display: inline-block; transform: translateY(105%); transition: transform .7s var(--ease-out); transition-delay: calc(var(--i) * 45ms); }
+.rise .w > span { display: inline-block; transform: translateY(105%); transition: transform .5s var(--ease-out); transition-delay: calc(min(var(--i), 7) * 28ms); }
 .rise .ln { display: block; }
+/* the line that is leaving: a clone, ease-in, 140ms, so one sentence hands over to the next */
+.copy .line.out { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .14s cubic-bezier(.4, 0, 1, 1), transform .14s cubic-bezier(.4, 0, 1, 1); }
+.copy .line.out.vis { opacity: 1; transform: none; transition: none; }
 .rise.on0 .l0 .w > span, .rise.on1 .l1 .w > span { transform: none; }
 
 /* ---------- opener ---------- */
-.opener { position: relative; height: 840svh; }
+.opener { position: relative; height: 880svh; }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .frame { position: absolute; inset: 0; background: var(--canvas); overflow: hidden; }
 .fit { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; transform-origin: 0 0; }
@@ -51,6 +54,7 @@
 
 /* the world: 360 x 640, scaled to fit. The table is a ground of cream; the camera (#cam) scales and rolls about the centre, the table (#table) moves under it */
 .world { position: absolute; inset: 0; clip-path: inset(-400px); }
+.cam, .table { will-change: transform; }
 .world::before { content: ""; position: absolute; inset: -400px; background: linear-gradient(#FDF5E9 400px, #FBE6C8 calc(100% - 400px)); }
 .world > * { position: absolute; }
 .settle { inset: -400px; z-index: 30; background: #FDF5E9; opacity: 0; pointer-events: none; } /* the last frames fade this in: the hero ends on flat #FDF5E9 */
@@ -106,8 +110,9 @@
 .slip.hers { width: 60px; height: 38px; background: url(assets/dabba/dabba-note-flat.png) center/contain no-repeat; border: 0; box-shadow: none; outline: 0; font-size: 0; }
 .slip.hers::before { content: ""; position: absolute; inset: 3px 1px; border: 3px solid var(--brand-500); border-radius: 5px; }
 .ring { left: 150px; top: 96px; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid var(--brand-500); opacity: 0; z-index: 5; }
-.desk3 { left: 170px; top: 238px; width: 120px; height: 100px; }
-.house { left: 156px; top: 338px; width: 134px; }
+.desk3 { left: 170px; top: 226px; width: 120px; height: 100px; }
+.house { left: 156px; top: 326px; width: 134px; }
+:root:not([lang="en"]) .house { font-size: 13px; line-height: 1.45; }
 .potcap { left: 24px; top: 270px; width: 122px; padding: 6px 8px; background: #fff; border: 1px solid #EAD3B3; border-radius: 4px; rotate: -3deg; box-shadow: 0 6px 10px -6px rgba(26, 19, 16, .3); font: 600 13px/1.35 var(--f-body); text-align: center; z-index: 5; }
 .potcap::before { content: ""; position: absolute; left: 50%; top: -8px; width: 40px; height: 14px; margin-left: -20px; background: rgba(250, 205, 140, .85); rotate: 3deg; }
 :root:not([lang="en"]) .potcap { font-family: var(--f-script); line-height: 1.5; }
@@ -203,32 +208,51 @@
 :root:not([lang="en"]) .pbook .pl { font-family: var(--f-script); font-size: 12px; line-height: 1.5; }
 .fslip { left: 168px; top: 132px; width: 104px; height: 104px; }
 .fslip .dgirl { left: 0; top: 0; width: 70px; height: 105px; }
-.fslip .dgirl .fee { font-size: 8px; }
-.paid { left: 172px; top: 192px; width: max-content; max-width: 110px; font-size: 12px; padding: 4px 6px; z-index: 7; text-align: center; }
-.ledgs { left: 16px; top: 372px; width: 268px; height: 52px; background: #fff; border: 1px solid #E8D9C3; border-radius: 4px; background-image: repeating-linear-gradient(transparent 0 17px, #E8D9C3 17px 18px); }
+.fslip .dgirl .fee { font-size: 9.5px; left: 14%; width: 72%; }
+.paid { left: 176px; top: 250px; width: 116px; max-width: none; white-space: normal; font-size: 12px; line-height: 1.3; padding: 4px 6px; z-index: 7; text-align: center; }
+:root:not([lang="en"]) .paid { font-size: 11px; }
+.ledgs { left: 16px; top: 368px; width: 268px; height: 60px; background: #fff; border: 1px solid #E8D9C3; border-radius: 4px; background-image: repeating-linear-gradient(transparent 0 17px, #E8D9C3 17px 18px); }
 #tile8 { left: 22px; top: 10px; width: 100px; padding: 4px 8px; font-size: 12px; position: absolute; }
 #strike { left: 18px; top: 24px; width: 108px; height: 2px; background: var(--ink); transform-origin: 0 50%; }
-.fine8 { left: 134px; top: 8px; width: 128px; font: 500 11px/1.35 var(--f-body); color: var(--ink-2); position: absolute; }
-:root:not([lang="en"]) .fine8 { font-family: var(--f-script); }
+.fine8 { left: 134px; top: 8px; width: 128px; font: 500 12px/1.35 var(--f-body); color: var(--ink-2); position: absolute; }
+:root:not([lang="en"]) .fine8 { font-family: var(--f-script); font-size: 11px; line-height: 1.45; left: 126px; width: 140px; }
 .bit { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: var(--brand-500); opacity: 0; z-index: 8; }
 .bit:nth-child(3n) { background: var(--brand-300); border-radius: 50%; } .bit:nth-child(3n+1) { background: var(--brand-600); }
 
 .opener.static .cam { transition: none; }
+.opener.static .world::before { background: #FDF5E9; }
+.opener.static .stage.clone + .stage.clone { border-top: 1px solid #F3DFC4; }
+.frame-sh { display: none; }
+
+/* phone: the headline sits on a soft cream scrim, so the previous sheet slides under it like under a header */
+@media (max-width: 899px) {
+  .copy.top::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(-1 * var(--gutter)); right: calc(-1 * var(--gutter)); top: calc(-10svh - 8px); bottom: -14px; background: linear-gradient(#FDF5E9 calc(100% - 20px), rgba(253, 245, 233, 0)); }
+  .sfine { margin-top: 4px; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .copy .line { font-size: 21px; }
+  :root:not([lang="en"]) .copy .line { font-size: 19px; }
+  .copy.top { top: calc(8svh + 6px); }
+}
 
 @media (min-width: 900px) {
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; padding: 96px var(--gutter) 40px; }
-  .frame { position: relative; inset: auto; height: min(calc(100svh - 136px), 820px); aspect-ratio: 9 / 16; border-radius: 32px; box-shadow: 0 30px 60px -30px rgba(26, 19, 16, .35), 0 0 0 1px var(--brand-100); grid-column: 2; grid-row: 1; }
-  .side { display: flex; flex-direction: column; gap: 32px; grid-column: 1; grid-row: 1; min-height: 280px; justify-content: center; }
+  .frame, .frame-sh { position: relative; inset: auto; height: min(calc(100svh - 136px), 820px); aspect-ratio: 9 / 16; border-radius: 32px; grid-column: 2; grid-row: 1; }
+  .frame-sh { display: block; box-shadow: 0 30px 60px -30px rgba(26, 19, 16, .35), 0 0 0 1px var(--brand-100); pointer-events: none; will-change: opacity; z-index: 2; }
+  .fine8 { display: none; }
+  .side { display: flex; flex-direction: column; gap: 32px; grid-column: 1; grid-row: 1; align-self: stretch; padding-top: 16svh; justify-content: flex-start; }
   .copy, .copy.top, .copy.bottom, .cta { position: static; text-align: left; }
-  .copy .line, :root:not([lang="en"]) .copy .line { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.2; }
+  .copy { position: relative; }
+  .rise .sn { display: block; }
+  .copy .line, :root:not([lang="en"]) .copy .line { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.2; }
   :root:not([lang="en"]) .copy .line { line-height: 1.35; }
   .sfine { font-size: 18px; margin-top: 14px; }
   .cta { align-items: flex-start; text-align: left; }
-  .hint { display: flex; left: var(--gutter); align-items: flex-start; bottom: 48px; }
-  .dots { display: flex; gap: 8px; position: absolute; left: var(--gutter); top: 50%; margin-top: 200px; }
+  .hint { display: flex; left: var(--gutter); align-items: flex-start; bottom: 40px; }
+  .dots { display: flex; gap: 8px; position: absolute; left: var(--gutter); bottom: 116px; }
   .dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--brand-200); transform-origin: 0 50%; transition: background-color .3s ease, transform .4s var(--ease-out); }
   .dots i.on { background: var(--brand-500); transform: scaleX(3.5); margin-right: 20px; }
-  .chap { display: block; position: absolute; left: var(--gutter); top: 50%; margin-top: 222px; font: 600 12px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .chap { display: block; position: absolute; left: var(--gutter); bottom: 84px; font: 600 12px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
   :root:not([lang="en"]) .chap { text-transform: none; letter-spacing: 0; font-family: var(--f-script); }
   .rail { display: none; }
 }
@@ -253,6 +277,7 @@
 <main id="top">
   <section class="opener" id="opener" aria-label="Maa hai na">
     <div class="stage">
+      <i class="frame-sh" id="frame-sh" aria-hidden="true"></i>
       <div class="frame" id="frame">
         <div class="fit" id="fit" role="img" aria-label="Rupyon story">
           <div class="world" id="world">
@@ -282,7 +307,7 @@
                 <div class="pot3"><img src="assets/story/story-steel-pot.webp" alt=""></div>
                 <div class="slips" id="slips"><div class="slip s1" data-r="-8" style="left:8px;top:88px">₹100</div><div class="slip s2" data-r="7" style="left:112px;top:84px">₹100</div><div class="slip s3" data-r="-3" style="left:58px;top:94px">₹100</div><div class="slip hers" id="hers" data-r="-2" style="left:60px;top:62px">.</div></div>
                                 <i class="ring" id="ring"></i>
-                <div class="potcap" id="potcap"><span data-w="pot">[Fund name], Liquid fund</span></div>
+                <div class="potcap" id="potcap"><span data-w="pot">Liquid fund</span></div>
                 <div class="drw desk3" id="desk3" data-art="story-fund-desk.webp"><svg viewBox="0 0 150 125" aria-hidden="true">
                   <rect x="12" y="92" width="126" height="9" rx="3" fill="#B07A4A"/><rect x="20" y="101" width="8" height="22" fill="#8C5E36"/><rect x="122" y="101" width="8" height="22" fill="#8C5E36"/><rect x="62" y="101" width="34" height="14" rx="2" fill="#9C6A3C"/>
                   <circle cx="62" cy="40" r="14" fill="#C98B5E"/><path d="M34 92C34 58 90 58 90 92Z" fill="#F2E4CC"/><rect x="70" y="64" width="24" height="30" rx="2" fill="#fff" stroke="#D8C5A6"/><path d="M75 72h14M75 78h14M75 84h9" stroke="#CBB48F" stroke-width="2" stroke-linecap="round"/>
@@ -449,17 +474,17 @@
 <!-- sections:end -->
 
 <!-- ?v= on the shared files: bump it when they change, so a browser that kept an older copy (sections.js went months unchanged) fetches the new one -->
-<script src="lang.js?v=6"></script>
-<script src="words/en.js?v=6"></script>
-<script src="words/hi.js?v=6"></script>
-<script src="words/mr.js?v=6"></script>
-<script src="words/gu.js?v=6"></script>
-<script src="words/ta.js?v=6"></script>
-<script src="words/te.js?v=6"></script>
-<script src="words/kn.js?v=6"></script>
-<script src="words/bn.js?v=6"></script>
-<script src="variant.js?v=6"></script>
-<script src="sections.js?v=6"></script>
+<script src="lang.js?v=8"></script>
+<script src="words/en.js?v=8"></script>
+<script src="words/hi.js?v=8"></script>
+<script src="words/mr.js?v=8"></script>
+<script src="words/gu.js?v=8"></script>
+<script src="words/ta.js?v=8"></script>
+<script src="words/te.js?v=8"></script>
+<script src="words/kn.js?v=8"></script>
+<script src="words/bn.js?v=8"></script>
+<script src="variant.js?v=8"></script>
+<script src="sections.js?v=8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -473,18 +498,18 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const S = () => RupyonLang.words(lang).story;
 let lang = RupyonLang.code;
 
-/* the nine beats. w is each beat's share of the scroll (1 is about 50svh, 840svh in all). la / lb: where in the beat its first / second sentence rises;
+/* the nine beats. w is each beat's share of the scroll (1 is about 50svh, 880svh in all). la / lb: where in the beat its first / second sentence rises;
    REST: the still frame the beat holds on (jump(), the static stack and the review links use it); SUB: further resting frames inside a beat, #beat-N-K */
 const BEATS = [
   { w: 1.5, pos: "bottom", la: 0 },
-  { w: 1.5, pos: "top", la: .10, lb: .58 },
+  { w: 1.9, pos: "top", la: .10, lb: .60 },
   { w: 2.2, pos: "top", la: .30, lb: .74 },
-  { w: 2.0, pos: "top", la: .26, lb: .64 },
-  { w: 1.7, pos: "top", la: .34 },
-  { w: 2.0, pos: "top", la: .22, lb: .66 },
+  { w: 2.2, pos: "top", la: .26, lb: .64 },
+  { w: 2.0, pos: "top", la: .34 },
+  { w: 2.4, pos: "top", la: .28, lb: .66 },
   { w: 2.2, pos: "top", la: .30 },
-  { w: 2.2, pos: "top", la: .26, lb: .60, fine: .60 },
-  { w: 1.5, pos: "top", la: 0, lb: .55, cta: .2 },
+  { w: 2.2, pos: "top", la: .26, lb: .60, fine: .56 },
+  { w: 1.5, pos: "top", la: 0, lb: .55, cta: .45 },
 ];
 const REST = [.85, .88, .94, .93, .90, .94, .95, .96, 1];
 const SUB = { 2: [.52], 3: [.30, .74], 4: [.62], 6: [.30, .60] };
@@ -515,15 +540,16 @@ new ResizeObserver(fitScene).observe(frame);
 
 /* ---------- the table: sheets at table coordinates, a camera that glides over them ---------- */
 /* sheet centres and resting tilts */
-const POS = { "p-t1": [0, 0, -1.2], "p-l2": [6, 548, -.6], "p-t2": [12, 540, 1.4], "p-t3": [-10, 940, -1], "p-t4": [6, 1250, .8], "p-t5": [-6, 1740, -1.1], "p-k": [0, 2260, .4], "p-t7": [2, 2780, -.8], "p-t8a": [-4, 3260, 1], "p-t8b": [0, 3260, -.8] };
+const POS = { "p-t1": [0, 0, -1.2], "p-l2": [6, 548, -.6], "p-t2": [12, 540, 1.4], "p-t3": [-10, 940, -1], "p-t4": [6, 1370, .8], "p-t5": [-6, 1840, -1.1], "p-k": [0, 2260, .4], "p-t7": [2, 2780, -.8], "p-t8a": [-4, 3260, 1], "p-t8b": [0, 3260, -.8] };
 for (const id in POS) gsap.set("#" + id, { x: POS[id][0], y: POS[id][1], rotation: POS[id][2] });
 /* camera stops: where the lens looks (table x, y), the sheet's tilt there, and whether the line sits at the bottom (beats 1 and 9) */
 const P = [
-  { x: 0, y: 0, t: -1.2, b: 1 }, { x: 12, y: 540, t: 1.4 }, { x: -10, y: 940, t: -1 }, { x: 6, y: 1160, t: .8 }, { x: -6, y: 1740, t: -1.1 },
-  { x: -190, y: 2260, t: .4 }, { x: -95, y: 2260, t: .4 }, { x: 190, y: 2260, t: .4 }, { x: 2, y: 2780, t: -.8 }, { x: -2, y: 3260, t: .8 }, { x: -2, y: 3260, t: .8, b: 1 },
+  { x: 0, y: 0, t: -1.2, b: 1 }, { x: 12, y: 540, t: 1.4 }, { x: -10, y: 940, t: -1, d: [34, 84] }, { x: 6, y: 1280, t: .8 }, { x: -6, y: 1840, t: -1.1 },
+  { x: -190, y: 2260, t: .4 }, { x: -95, y: 2260, t: .4 }, { x: 190, y: 2260, t: .4 }, { x: 2, y: 2780, t: -.8 }, { x: -2, y: 3260, t: .8, d: [70, 104] }, { x: -2, y: 3260, t: .8, b: 1 },
 ];
-const dyOf = p => DESK.matches ? 0 : p.b ? -24 : lang === "en" ? 34 : 60; // on a phone the line sits over the top (or the bottom) of the world: the sheet steps clear of it
+const dyOf = p => DESK.matches ? 0 : p.b ? -24 : p.d ? p.d[lang === "en" ? 0 : 1] : lang === "en" ? 34 : 60; // on a phone the line sits over the top (or the bottom) of the world: the sheet steps clear of it
 const cam = "#cam", table = "#table";
+gsap.config({ force3D: true });
 const io = "power3.inOut", out = "power3.out";
 const tl = gsap.timeline({ paused: true, defaults: { ease: out } });
 gsap.set(cam, { rotation: -.85 * P[0].t });
@@ -554,14 +580,14 @@ tl.to(count, { n: 90, ease: "power1.in", duration: span(0, .06, .8) }, at(0, .06
 const paintDay = () => { $("day-n").textContent = Math.round(count.n); }; // read from the scroll's own update too: a jump past the tween does not fire its callback
 
 /* 2 · the fee, and the tin has no record: the sheet lifts off to show a blank ledger */
-glide(1, 0, .30, 0, 1);
-F("#dg", { x: -12, opacity: 0 }, { x: 0, opacity: 1 }, 1, .30, .40);
-F("#lid2", { y: 0, rotation: 0 }, { y: -22, rotation: -18 }, 1, .38, .46, "power2.out");
-$("t2").querySelectorAll(".fan2").forEach((n, k) => F(n, { y: -16, opacity: 0 }, { y: 0, opacity: 1 }, 1, .44 + k * .02, .52 + k * .02));
-F("#t2", { scale: 1 }, { scale: 1.05 }, 1, .58, .64, "sine.out");
-F("#t2sh", { opacity: 1, y: 0 }, { opacity: .4, y: 14 }, 1, .58, .64, "sine.out");
-tl.to("#t2", { x: -150, y: -60, rotation: -10, opacity: 0, ease: "power2.in", duration: span(1, .64, .78) }, at(1, .64));
-F("#l2", { x: 6, rotation: -.6 }, { x: 0, rotation: -.1 }, 1, .70, .82);
+glide(1, 0, .32, 0, 1);
+F("#dg", { x: -12, opacity: 0 }, { x: 0, opacity: 1 }, 1, .34, .44);
+F("#lid2", { y: 0, rotation: 0 }, { y: -22, rotation: -18 }, 1, .42, .50, "power2.out");
+$("t2").querySelectorAll(".fan2").forEach((n, k) => F(n, { y: -16, opacity: 0 }, { y: 0, opacity: 1 }, 1, .48 + k * .02, .56 + k * .02));
+F("#t2", { scale: 1 }, { scale: 1.05 }, 1, .62, .68, "sine.out");
+F("#t2sh", { opacity: 1, y: 0 }, { opacity: .4, y: 14 }, 1, .62, .68, "sine.out");
+tl.to("#t2", { x: -150, y: -60, rotation: -10, opacity: 0, ease: "power2.in", duration: span(1, .68, .82) }, at(1, .68));
+F("#l2", { x: 6, rotation: -.6 }, { x: 0, rotation: -.1 }, 1, .74, .86);
 
 /* 3 · one pot: slips from the table's edges, hers last; the pot is a mutual fund */
 glide(2, 0, .30, 1, 2);
@@ -569,13 +595,15 @@ const SLIPS = [["#slips .s1", -190, 72, -26, .30], ["#slips .s2", 190, 60, 24, .
 SLIPS.forEach(([sel, x, y, r, a]) => { const el = document.querySelector(sel);
   F(el, { x, y, rotation: r, opacity: 0 }, { x: 0, y: 0, rotation: +el.dataset.r, opacity: 1 }, 2, a, a + .12); });
 F("#hers", { y: -120, rotation: 8, opacity: 0 }, { y: 0, rotation: -2, opacity: 1 }, 2, .62, .74);
-F("#ring", { scale: .6, opacity: .5 }, { scale: 1.5, opacity: 0 }, 2, .70, .78);
+gsap.set("#ring", { scale: .6, opacity: 0 });
+tl.fromTo("#ring", { scale: .6, opacity: 0 }, { scale: 1, opacity: .55, ease: "power2.out", duration: span(2, 0, .03), immediateRender: false }, at(2, .70))
+  .to("#ring", { scale: 1.5, opacity: 0, ease: "power1.in", duration: span(2, 0, .06) }, at(2, .73));
 F("#desk3", { x: 120, rotation: 6, opacity: 0 }, { x: 0, rotation: -1, opacity: 1 }, 2, .76, .90);
 F("#house", { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 2, .84, .92);
 F("#potcap", { x: 24, rotation: -10, opacity: 0 }, { x: 0, rotation: -3, opacity: 1 }, 2, .80, .92);
 
 /* 4 · her ₹100 buys units: the real app screen, a receipt, a slice of the pot as a tile on a sheet, a price tag */
-glide(3, 0, .22, 2, 3, .96);
+glide(3, 0, .24, 2, 3, .96);
 F("#t4", { y: 420, rotation: 5, opacity: 0 }, { y: 0, rotation: 0, opacity: 1 }, 3, .02, .30);
 F("#rig4", { y: 120, opacity: 0 }, { y: 0, opacity: 1 }, 3, .22, .40);
 F("#hand-hold", { opacity: 1 }, { opacity: 0 }, 3, .42, .43, "none");
@@ -591,15 +619,15 @@ gsap.set("#tile4", { y: -170 });
 /* 5 · the same rulebook for ₹100 as for ₹1 crore: the note is carried to the book and set down on it, a rule page slides out, ticked row by row */
 glide(4, 0, .34, 3, 4, .90);
 F("#note", { x: 236, y: () => -60, rotation: -12, scale: 1.12, opacity: 0 }, { x: 236, y: () => 150 + dyOf({}), rotation: 6, opacity: 1 }, 4, .06, .34);
-tl.fromTo("#note", { scale: 1.12, x: 236, rotation: 6 }, { scale: 1, x: 204, y: () => 376 + dyOf({}), rotation: -3, ease: out, duration: span(4, .34, .46), immediateRender: false }, at(4, .34));
+tl.fromTo("#note", { scale: 1.12, x: 236, rotation: 6 }, { scale: 1, x: 230, y: () => 400 + dyOf({}), rotation: -3, ease: out, duration: span(4, .34, .46), immediateRender: false }, at(4, .34));
 F("#rpage", { y: 150, x: -40, opacity: 0 }, { y: 0, x: 0, opacity: 1 }, 4, .40, .60, "power3.out");
 $("rpage").querySelectorAll(".tick").forEach((tk, k) => F(tk, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1 }, 4, .52 + k * .05, .60 + k * .05, "power2.out"));
 
 /* 6 · four desks: who runs the pot, who holds the money, and Rupyon's, which holds none */
-glide(5, 0, .20, 4, 5);
-tl.fromTo("#note", { y: () => 376 + dyOf({}), x: 204, scale: 1, rotation: -3 }, { y: () => 150 + dyOf({}), x: 150, scale: 1.12, rotation: 8, ease: "power2.inOut", duration: span(5, 0, .08), immediateRender: false }, at(5, 0))
-  .fromTo("#note", { x: 150, y: () => 150 + dyOf({}), scale: 1.12 }, { x: 124, y: () => 224 + dyOf({}), scale: 1, rotation: -4, ease: out, duration: span(5, .08, .20), immediateRender: false }, at(5, .08));
-$("k").querySelectorAll(".desk > .t").forEach((t, k) => { if (k < 2) F(t, { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 5, .22, .30, "power2.out"); });
+glide(5, 0, .26, 4, 5);
+tl.fromTo("#note", { y: () => 400 + dyOf({}), x: 230, scale: 1, rotation: -3 }, { y: () => 150 + dyOf({}), x: 150, scale: 1.12, rotation: 8, ease: "power2.inOut", duration: span(5, 0, .10), immediateRender: false }, at(5, 0))
+  .fromTo("#note", { x: 150, y: () => 150 + dyOf({}), scale: 1.12 }, { x: 124, y: () => 224 + dyOf({}), scale: 1, rotation: -4, ease: out, duration: span(5, .10, .26), immediateRender: false }, at(5, .10));
+$("k").querySelectorAll(".desk > .t").forEach((t, k) => { if (k < 2) F(t, { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 5, .28, .36, "power2.out"); });
 glide(5, .34, .46, 5, 6, .96);
 tl.fromTo("#note", { x: 124, y: () => 224 + dyOf({}) }, { x: 153, y: () => 148 + dyOf({}), ease: io, duration: span(5, .34, .46), immediateRender: false }, at(5, .34))
   .fromTo("#note", { y: () => 148 + dyOf({}), scale: 1, opacity: 1 }, { y: () => 176 + dyOf({}), scale: .7, opacity: 0, ease: "power2.in", duration: span(5, .46, .56), immediateRender: false }, at(5, .46));
@@ -607,7 +635,7 @@ glide(5, .62, .80, 6, 7, .93);
 F("#deskR .drw", { y: 24, opacity: 0 }, { y: 0, opacity: 1 }, 5, .66, .76);
 F("#deskR > .t", { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 5, .66, .76, "power2.out");
 const stamp = (sel, i, a, b, r0, r1) => { F(sel, { scale: 1.7, rotation: r0, opacity: 0 }, { scale: 1, rotation: r1, opacity: .92 }, i, a, a + (b - a) * .7, "power4.in");
-  tl.to(sel, { scale: .97, ease: "sine.inOut", duration: span(i, 0, (b - a) * .15) }, at(i, a + (b - a) * .7)).to(sel, { scale: 1, ease: "sine.inOut", duration: span(i, 0, (b - a) * .15) }, at(i, a + (b - a) * .85)); };
+  tl.to(sel, { scale: .94, ease: "sine.inOut", duration: span(i, 0, (b - a) * .15) }, at(i, a + (b - a) * .7)).to(sel, { scale: 1, ease: "sine.inOut", duration: span(i, 0, (b - a) * .15) }, at(i, a + (b - a) * .85)); };
 stamp("#stamp6", 5, .80, .91, -14, -6);
 
 /* 7 · her name goes on it: the card, the name written in, her unit beside it, KYC once, Recorded */
@@ -617,7 +645,7 @@ const nameW = () => $("nm").firstElementChild.offsetWidth;
 F("#cover7", { scaleX: 1 }, { scaleX: 0 }, 6, .42, .62, "none");
 F("#nib", { x: 0, opacity: 1 }, { x: () => nameW(), opacity: 1 }, 6, .42, .62, "none");
 tl.to("#nib", { opacity: 0, duration: span(6, 0, .01) }, at(6, .62));
-F("#tile7", { x: 60, y: -20, rotation: 10, opacity: 0 }, { x: 0, y: 0, rotation: -2, opacity: 1 }, 6, .62, .72);
+F("#tile7", { x: 60, y: -20, rotation: 10, opacity: 0 }, { x: 0, y: 0, rotation: -2, opacity: 1 }, 6, .64, .74);
 F("#kyc", { x: -30, opacity: 0 }, { x: 0, opacity: 1 }, 6, .70, .80);
 stamp("#stamp7", 6, .78, .90, -16, -8);
 
@@ -625,18 +653,18 @@ stamp("#stamp7", 6, .78, .90, -16, -8);
 glide(7, 0, .26, 8, 9);
 F("#bigtag", { y: 80, scale: .85, opacity: 0 }, { y: 0, scale: 1, opacity: 1 }, 7, .26, .40);
 tl.fromTo("#arrow8", { y: 0 }, { keyframes: { y: [-9, 9, -9, 9, 0], easeEach: "sine.inOut" }, duration: span(7, .38, .52), immediateRender: false }, at(7, .38));
-tl.to("#bigtag", { y: -60, rotation: 4, opacity: 0, ease: "power2.in", duration: span(7, .54, .64) }, at(7, .54));
-F("#t8b", { y: 440, rotation: 4, opacity: 0 }, { y: 0, rotation: 0, opacity: 1 }, 7, .54, .70);
-tl.fromTo("#tap8", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, ease: out, duration: span(7, 0, .04), immediateRender: false }, at(7, .70)).to("#tap8", { opacity: 0, scale: 1.6, ease: out, duration: span(7, 0, .06) }, at(7, .74))
-  .fromTo("#press8", { opacity: 0 }, { opacity: .55, ease: "power1.out", duration: span(7, 0, .03), immediateRender: false }, at(7, .71)).to("#press8", { opacity: 0, ease: "power1.in", duration: span(7, 0, .03) }, at(7, .75));
+tl.to("#bigtag", { y: -60, rotation: 4, opacity: 0, ease: "power2.in", duration: span(7, .50, .60) }, at(7, .50));
+F("#t8b", { y: 440, rotation: 4, opacity: 0 }, { y: 0, rotation: 0, opacity: 1 }, 7, .50, .66);
+tl.fromTo("#tap8", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, ease: out, duration: span(7, 0, .04), immediateRender: false }, at(7, .64)).to("#tap8", { opacity: 0, scale: 1.6, ease: out, duration: span(7, 0, .06) }, at(7, .68))
+  .fromTo("#press8", { opacity: 0 }, { opacity: .55, ease: "power1.out", duration: span(7, 0, .03), immediateRender: false }, at(7, .65)).to("#press8", { opacity: 0, ease: "power1.in", duration: span(7, 0, .03) }, at(7, .69));
 gsap.set("#pg-done", { xPercent: 100 });
-tl.fromTo("#pg-red", { xPercent: 0 }, { xPercent: -28, ease: "power2.inOut", duration: span(7, .76, .84), immediateRender: false }, at(7, .76))
-  .fromTo("#pg-done", { xPercent: 100 }, { xPercent: 0, ease: "power2.inOut", duration: span(7, .76, .84), immediateRender: false }, at(7, .76));
-F("#strike", { scaleX: 0 }, { scaleX: 1 }, 7, .80, .86, "none");
-F("#paid8", { scale: 1.5, rotation: -14, opacity: 0 }, { scale: 1, rotation: -6, opacity: .92 }, 7, .92, .97, "power4.in");
+tl.fromTo("#pg-red", { xPercent: 0 }, { xPercent: -28, ease: "power2.inOut", duration: span(7, .70, .78), immediateRender: false }, at(7, .70))
+  .fromTo("#pg-done", { xPercent: 100 }, { xPercent: 0, ease: "power2.inOut", duration: span(7, .70, .78), immediateRender: false }, at(7, .70));
+F("#strike", { scaleX: 0 }, { scaleX: 1 }, 7, .74, .80, "none");
+F("#paid8", { scale: 1.5, rotation: -14, opacity: 0 }, { scale: 1, rotation: -6, opacity: .92 }, 7, .84, .89, "power4.in");
 $("bits").querySelectorAll(".bit").forEach((b, k) => { const a = k / 6 * Math.PI * 2;
-  F(b, { x: 204, y: 204, scale: .4, opacity: 0 }, { x: 204 + Math.cos(a) * 62, y: 204 + Math.sin(a) * 50, scale: 1, opacity: 1 }, 7, .94, .99, "power3.out"); });
-F("#fine8", { opacity: 0 }, { opacity: 1 }, 7, .60, .66, "power2.out");
+  F(b, { x: 204, y: 204, scale: .4, opacity: 0 }, { x: 204 + Math.cos(a) * 62, y: 204 + Math.sin(a) * 50, scale: 1, opacity: 1 }, 7, .86, .92, "power3.out"); });
+F("#fine8", { opacity: 0 }, { opacity: 1 }, 7, .56, .62, "power2.out");
 
 /* 9 · the table clears in the order it was laid; the cream stays; the note comes back; then her name on it, and the Start button */
 tl.to("#bits", { opacity: 0, ease: "power1.in", duration: span(8, 0, .10) }, at(8, 0))
@@ -645,31 +673,37 @@ tl.to("#bits", { opacity: 0, ease: "power1.in", duration: span(8, 0, .10) }, at(
   .to("#t8b", { y: -90, rotation: 4, opacity: 0, ease: "power2.in", duration: span(8, .16, .40) }, at(8, .16))
   ;
 glide(8, 0, .25, 9, 10, 1);
-F("#note", { x: 180, y: () => 360 + dyOf({ b: 1 }), scale: 1, opacity: 0, rotation: -4 }, { x: 180, y: () => 300 + dyOf({ b: 1 }), opacity: 1, rotation: -4 }, 8, .62, .78);
+F("#note", { x: 180, y: () => 360 + dyOf({ b: 1 }), scale: 1, opacity: 0, rotation: -4 }, { x: 180, y: () => 300 + dyOf({ b: 1 }), opacity: 1, rotation: -4, scale: 1.45 }, 8, .62, .78);
 tl.to("#settle", { opacity: 1, ease: "none", duration: span(8, .30, .55) }, at(8, .30))
   .to(".rail", { opacity: 0, ease: "none", duration: span(8, .85, 1) }, at(8, .85));
-if (DESK.matches) tl.to("#frame", { boxShadow: "0 30px 60px -30px rgba(26,19,16,0), 0 0 0 1px rgba(255,237,213,0)", ease: "none", duration: span(8, .5, 1) }, at(8, .5));
+if (DESK.matches) tl.to("#frame-sh", { opacity: 0, ease: "none", duration: span(8, .5, 1) }, at(8, .5)); // its own element: the shadow fades, it is never repainted
 tl.to({}, { duration: .001 }, SUM); // the timeline's length is the whole opener
 
 /* ---------- the copy, chapter dots and CTA follow the scroll ---------- */
 const lineEl = $("line"), copy = $("copy"), ctaEl = $("cta"), dots = $("dots"), fineEl = $("fine"), chap = $("chap");
 dots.innerHTML = BEATS.map(() => "<i></i>").join("");
-const riseHTML = text => text.split(" ").map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(" ");
+/* each sentence is its own .sn (a block on desktop, inline on a phone); the word delay runs on across them */
+const riseHTML = text => { let i = 0; return text.split(/(?<=[.!?।])\s+/).map(sn => `<span class="sn">${sn.split(" ").map(w => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(" ")}</span>`).join(" "); };
 let curLine = -1;
 /* which beat's line is on screen at t: the latest beat whose first sentence has risen. A function of the scroll alone, so it plays backwards too */
 function lineBeat(t) { let k = 0; BEATS.forEach((b, i) => { if (t >= at(i, b.la)) k = i; }); return k; }
+let lastFine = null, lastOn1 = null, lastCta = null;
 function setCopy(t, force) {
   const k = lineBeat(t), b = BEATS[k], L = S().lines[k];
   if (k !== curLine || force) {
-    curLine = k; copy.className = "copy " + b.pos; lineEl.classList.remove("on0", "on1");
+    /* the old sentence leaves on its own, ease-in, while the new one rises (only when the line stays in the same place) */
+    if (!force && curLine >= 0 && BEATS[curLine].pos === b.pos && !reduce) {
+      const o = lineEl.cloneNode(true); o.removeAttribute("id"); o.classList.add("out", "vis"); copy.prepend(o);
+      requestAnimationFrame(() => requestAnimationFrame(() => o.classList.remove("vis"))); setTimeout(() => o.remove(), 220);
+    }
+    curLine = k; copy.className = "copy " + b.pos; lineEl.classList.remove("on0", "on1"); lastOn1 = null;
     lineEl.innerHTML = L.map((s, n) => `<span class="ln l${n}">${riseHTML(s)}</span>`).join("");
     void lineEl.offsetWidth; lineEl.classList.add("on0");
     [...dots.children].forEach((d, n) => d.classList.toggle("on", n === k)); chap.textContent = S().names[k];
   }
-  lineEl.classList.toggle("on1", b.lb != null && t >= at(k, b.lb));
-  const fineOn = b.fine != null && t >= at(k, b.fine); fineEl.textContent = S().fine; fineEl.classList.toggle("show", fineOn);
-  $("fine8").textContent = S().fine;
-  ctaEl.classList.toggle("show", b.cta != null && t > at(k, b.cta));
+  const on1 = b.lb != null && t >= at(k, b.lb); if (on1 !== lastOn1) { lastOn1 = on1; lineEl.classList.toggle("on1", on1); }
+  const fineOn = b.fine != null && DESK.matches && t >= at(k, b.fine); if (fineOn !== lastFine) { lastFine = fineOn; fineEl.classList.toggle("show", fineOn); }
+  const ctaOn = b.cta != null && t > at(k, b.cta); if (ctaOn !== lastCta) { lastCta = ctaOn; ctaEl.classList.toggle("show", ctaOn); }
 }
 /* reduced motion: no pinned, scrubbed scene. Each resting frame is cloned, with its line, into a plain stack of stages (the timeline only poses the
    scene, in order). A language switch rebuilds it. A clone shows only the sheets of its own beat. */
@@ -695,18 +729,19 @@ function buildStatic() {
   building = false;
 }
 let st = null;
+const setRail = gsap.quickSetter("#rail", "scaleX"), hintEl = $("hint"); let lastHint = null;
 if (!reduce) st = ScrollTrigger.create({
-  trigger: "#opener", start: "top top", end: "bottom bottom", scrub: 0.4, animation: tl, invalidateOnRefresh: true,
+  trigger: "#opener", start: "top top", end: "bottom bottom", scrub: matchMedia("(pointer: coarse)").matches ? 0.25 : 0.4, animation: tl, invalidateOnRefresh: true,
   onUpdate: self => {
     const t = self.progress * SUM; setCopy(t); paintDay();
-    gsap.set("#rail", { scaleX: self.progress });
-    $("hint").style.opacity = self.progress > .015 ? 0 : 1;
+    setRail(self.progress);
+    const h = self.progress > .015 ? 0 : 1; if (h !== lastHint) { lastHint = h; hintEl.style.opacity = h; }
   },
 });
 
 /* ---------- language: the menu in the bar (lang.js), remembered on this device; the words live in words/<language>.js ---------- */
 function applyLang(l) {
-  lang = l;
+  lang = l; lastFine = lastCta = null; fineEl.textContent = S().fine; $("fine8").textContent = S().fine;
   document.querySelectorAll("[data-w]").forEach(el => { const t = S().sheet[el.dataset.w]; if (typeof t === "string") el.textContent = t; });
   document.querySelectorAll("[data-sw]").forEach(el => { const t = S()[el.dataset.sw]; if (typeof t === "string") el.textContent = t; });
   RupyonSections.setLang(l);

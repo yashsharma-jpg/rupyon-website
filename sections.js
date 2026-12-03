@@ -174,7 +174,8 @@ const TRUST = {
 };
 const TRUST_ART = "assets/story/";
 /* the sparks over the scale band: x %, y %, delay s (fixed, so every visit looks the same) */
-const SPARKS = [[8, 22, 0], [18, 64, .9], [27, 34, 1.7], [36, 78, .4], [44, 16, 2.2], [58, 70, 1.1], [66, 28, .6], [74, 58, 2.6], [83, 20, 1.4], [91, 66, .2], [12, 44, 2.9], [52, 40, 1.9], [88, 40, .8], [31, 12, 2.4]];
+/* kept in the gutters and the empty ends of the band, so none sits on a line of copy */
+const SPARKS = [[5, 22, 0], [11, 60, .9], [8, 40, 2.9], [94, 18, 1.4], [91, 66, .2], [95, 44, .8], [27, 92, 1.7], [44, 95, 2.2], [58, 91, 1.1], [72, 88, 2.6], [36, 90, .4], [18, 96, 1.9], [52, 3, .6], [31, 4, 2.4]];
 const FLOWER = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g fill="currentColor"><circle cx="11" cy="5" r="4"/><circle cx="11" cy="17" r="4"/><circle cx="5" cy="11" r="4"/><circle cx="17" cy="11" r="4"/></g><circle cx="11" cy="11" r="2.4" fill="#1A1310"/></svg>`;
 let trustDone = false;
 const fmtStat = (v, d) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
@@ -199,7 +200,7 @@ function trustHTML() {
     <div class="tr-spark" aria-hidden="true">${SPARKS.map(([x, y, t]) => `<i style="--x:${x}%;--y:${y}%;--t:${t}s"></i>`).join("")}</div>
     <div class="tr-orn tr-r" aria-hidden="true"><i></i>${FLOWER}<i></i></div>
     <p class="tr-q tr-r" style="--d:.06s">${it.aum.lead}</p>
-    <div class="tr-big tr-r" style="--d:.12s" role="group" aria-label="${it.aum.aria}"><span class="tr-pre">${it.aum.pre}</span><span class="tr-row">${countNum("aum", "tr-num")}<span class="tr-unit">${it.aum.unit}</span></span></div>
+    <div class="tr-big pend tr-r" style="--d:.12s" role="group" aria-label="${it.aum.aria}"><span class="tr-pre">${it.aum.pre}</span><span class="tr-row">${countNum("aum", "tr-num")}<span class="tr-unit">${it.aum.unit}</span></span></div>
     <p class="tr-line tr-r" style="--d:.3s">${it.aum.line}<sup>1</sup></p>
     <div class="tr-pair">${mini("people", 0, 2)}${mini("accounts", 1, 1)}</div>
   </div>
@@ -210,21 +211,28 @@ function trustHTML() {
     <ol class="tr-src">${[src("aum"), src("people"), it.held.src, it.nav.src].map(t => `<li>${t}</li>`).join("")}</ol>
   </div>`;
 }
-/* count once, 1.2s, ease-out; the figure lands rather than stops. Under reduced motion, or once counted, the final figure is written at render */
-function countUp(el, delay) {
-  const to = +el.dataset.to, d = +el.dataset.d, pfx = el.dataset.pfx || "", e = (countUp.e = countUp.e || bezier(.23, 1, .32, 1));
-  if (reduce.matches) { el.textContent = pfx + fmtStat(to, d); return; }
+/* count once, ease-out with a long soft landing (no overshoot: never past the real figure); the figure lands rather than stops, and the glow behind it swells once.
+   Under reduced motion, or once counted, the final figure is written at render */
+function countUp(el, delay, ms) {
+  const to = +el.dataset.to, d = +el.dataset.d, pfx = el.dataset.pfx || "", e = (countUp.e = countUp.e || bezier(.3, .55, .2, 1)), big = el.closest(".tr-big");
+  const land = () => { if (big) { big.classList.remove("pend"); big.classList.add("landed"); } };
+  if (reduce.matches) { el.textContent = pfx + fmtStat(to, d); land(); return; }
   const t0 = performance.now() + delay;
-  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / 1200)); el.textContent = pfx + fmtStat(to * e(p), d); if (p < 1) requestAnimationFrame(tick); })(performance.now());
+  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / ms)); el.textContent = pfx + fmtStat(to * e(p), d); if (p < 1) requestAnimationFrame(tick); else land(); })(performance.now());
 }
-/* each band shows (.in) once a quarter of it is on screen; its figures count from zero then */
+/* each element shows (.in) once it is properly in view, so the highlight draws as the headline arrives and the small counters count where she sees them;
+   those arriving together stagger by 70ms. The float and the sparks run only while their band is near the screen (.live) */
 function wireTrust(root) {
-  const bands = [...root.querySelectorAll(".tr-rules, .tr-scale, .tr-three")];
-  if (trustDone || reduce.matches || !("IntersectionObserver" in window)) { bands.forEach(b => b.classList.add("in")); return; }
-  bands.forEach(b => b.querySelectorAll("[data-to]").forEach(n => { n.textContent = (n.dataset.pfx || "") + fmtStat(0, +n.dataset.d); }));
-  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const b = e.target; io.unobserve(b); b.classList.add("in");
-    b.querySelectorAll("[data-to]").forEach((n, i) => countUp(n, 250 + i * 150)); if (bands.every(x => x.classList.contains("in"))) trustDone = true; }), { threshold: .25 });
-  bands.forEach(b => io.observe(b));
+  const items = [...root.querySelectorAll(".tr-r")], bands = [...root.querySelectorAll(".tr-rules, .tr-scale")], hasIO = "IntersectionObserver" in window;
+  const all = () => { items.forEach(n => n.classList.add("in")); root.querySelectorAll(".tr-big").forEach(n => { n.classList.remove("pend"); n.classList.add("landed"); }); };
+  if (hasIO) { const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "100px 0px" }); bands.forEach(b => live.observe(b)); }
+  if (trustDone || reduce.matches || !hasIO) { all(); bands.forEach(b => b.classList.add("live")); return; }
+  root.querySelectorAll("[data-to]").forEach(n => { n.textContent = (n.dataset.pfx || "") + fmtStat(0, +n.dataset.d); });
+  const io = new IntersectionObserver(es => { let i = 0;
+    es.forEach(e => { if (!e.isIntersecting) return; const n = e.target; io.unobserve(n); n.style.transitionDelay = Math.min(i++ * 70, 280) + "ms"; n.classList.add("in");
+      n.querySelectorAll("[data-to]").forEach(c => c.classList.contains("tr-num") ? countUp(c, 350, 1900) : countUp(c, 250, 1400)); });
+    if (items.every(x => x.classList.contains("in"))) trustDone = true; }, { threshold: .2, rootMargin: "0px 0px -12% 0px" });
+  items.forEach(n => io.observe(n));
 }
 function renderMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list) return;
