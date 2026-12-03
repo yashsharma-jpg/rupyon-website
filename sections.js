@@ -161,46 +161,47 @@ function pick(i) {
   list.scrollTo({ left: list.scrollLeft + r.left - lr.left - (lr.width - r.width) / 2, behavior: reduce.matches ? "auto" : "smooth" });
 }
 function restart() { clearInterval(auto); if (fan && !reduce.matches && $("moment-list").classList.contains("open")) auto = setInterval(() => { active = (active + 1) % LIST.length; layoutFan(); }, 3200); }
-/* ---------- stats (story.html, init({ moments: "stats" })): the #moments section tells who invests, one paper tile per figure ----------
+/* ---------- stats (story.html, init({ moments: "stats" })): the #moments section shows what stands behind every mutual fund in India ----------
+   Trust markers in Stable Money's DICGC manner: her question, then a big figure, then the institution it comes from. Never a return or a guarantee.
    The numbers live here, the words in words/<language>.js "stats". Dropping a tile is one line. Source names are proper nouns, kept in English.
-   Every figure was read on a page that quotes its primary report, not in the PDF itself: tick each against the source before launch (build-report.md).
-   Refresh: AMFI monthly data lands about the 10th of each month (accounts tile: November 2026 due about 10 Dec 2026); the Factbook and the CAMS report yearly.
-   frac draws the meter (a share of investors, never money). */
+   Tick each figure against its primary report before launch: AMFI's monthly note (aum, accounts; October 2026, read on a page quoting it;
+   refresh about the 10th of each month) and the AMFI-Crisil Factbook 2026 (people). fixed is a figure that doesn't count; word takes it from the words (it translates);
+   pfx goes before the number; hl is the wide first tile. */
 const STATS = [
-  { id: "women", to: 1.61, d: 2, frac: .264, name: "AMFI-Crisil Factbook 2026" },
-  { id: "towns", to: 45, d: 0, frac: .45, pct: true, name: "CAMS, Report on Women Investors 2026" },
-  { id: "sip", to: 58, d: 0, frac: .58, pct: true, name: "CAMS, Report on Women Investors 2026" },
-  { id: "accounts", to: 10, d: 0, name: "AMFI monthly data" },
+  { id: "aum", to: 83.4, d: 1, pfx: "₹", hl: true, name: "AMFI monthly data" },
+  { id: "rules", fixed: "1996" },
+  { id: "held", fixed: "₹0" },
   { id: "people", to: 6.14, d: 2, name: "AMFI-Crisil Factbook 2026" },
-  { id: "start", fixed: "₹100", own: true },
+  { id: "nav", word: true },
+  { id: "accounts", to: 10, d: 0, name: "AMFI monthly data" },
 ];
 const statsCounted = new Set();
 const fmtStat = (v, d) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 /* room for the finished figure while it counts: a digit is 1ch in tabular numerals, but a "." or "," is far narrower and "%" a little narrower */
-const figWidth = t => [...t].reduce((n, c) => n + (/[0-9]/.test(c) ? 1 : c === "%" ? 0.85 : 0.3), 0).toFixed(2) + "ch";
+const figWidth = t => [...t].reduce((n, c) => n + (/[0-9]/.test(c) ? 1 : c === "%" ? 0.85 : c === "₹" ? 0.75 : 0.3), 0).toFixed(2) + "ch";
 function statTile(s) {
-  const w = T().stats, it = w.items[s.id], fin = s.fixed || fmtStat(s.to, s.d) + (s.pct ? "%" : "");
-  const num = s.fixed ? `<b class="snum">${s.fixed}</b>` : `<b class="snum" aria-hidden="true" data-to="${s.to}" data-d="${s.d}" data-sfx="${s.pct ? "%" : ""}" style="min-inline-size:${figWidth(fin)}">${fin}</b>`;
+  const w = T().stats, it = w.items[s.id], fixed = s.word ? it.fig : s.fixed, pfx = s.pfx || "", fin = fixed || pfx + fmtStat(s.to, s.d) + (s.pct ? "%" : "");
+  const num = fixed ? `<b class="snum">${fixed}</b>` : `<b class="snum" aria-hidden="true" data-to="${s.to}" data-d="${s.d}" data-pfx="${pfx}" data-sfx="${s.pct ? "%" : ""}" style="min-inline-size:${figWidth(fin)}">${fin}</b>`;
   const meter = s.frac ? `<span class="meter" role="img" aria-label="${it.aria}"><i></i></span>` : "";
-  const src = s.own ? w.own : fill(w.tpl.source, { name: s.name, asof: it.asof });
-  return `<article class="stat${s.fixed ? " stat--start" : ""}" data-id="${s.id}"${s.frac ? ` style="--f:${s.frac}"` : ""}>
+  const src = it.src || fill(w.tpl.source, { name: s.name, asof: it.asof });
+  return `<article class="stat${fixed ? " stat--fixed" : ""}${s.hl ? " stat--hl" : ""}" data-id="${s.id}"${s.frac ? ` style="--f:${s.frac}"` : ""}>
   <p class="slead">${it.lead}</p>
-  <div class="sfig"${s.fixed ? "" : ` role="group" aria-label="${it.aria}"`}>${it.pre ? `<span class="spre">${it.pre}</span>` : ""}<span class="srow">${num}<span class="sunit">${it.unit}</span></span></div>
+  <div class="sfig"${fixed ? "" : ` role="group" aria-label="${it.aria}"`}>${it.pre ? `<span class="spre">${it.pre}</span>` : ""}<span class="srow">${num}<span class="sunit">${it.unit}</span></span></div>
   ${meter}<p class="sdesc">${it.line}</p>${it.sub ? `<p class="ssub">${it.sub}</p>` : ""}
   <p class="ssrc">${src}</p></article>`;
 }
 /* count once, 1s, ease-out, when 45% of the tile is on screen; the figure lands rather than stops. Under reduced motion, or once counted, the final figure is written at render */
 function countUp(el, delay) {
-  const to = +el.dataset.to, d = +el.dataset.d, sfx = el.dataset.sfx || "", e = (countUp.e = countUp.e || bezier(.23, 1, .32, 1));
-  if (reduce.matches) { el.textContent = fmtStat(to, d) + sfx; return; }
+  const to = +el.dataset.to, d = +el.dataset.d, pfx = el.dataset.pfx || "", sfx = el.dataset.sfx || "", e = (countUp.e = countUp.e || bezier(.23, 1, .32, 1));
+  if (reduce.matches) { el.textContent = pfx + fmtStat(to, d) + sfx; return; }
   const t0 = performance.now() + delay;
-  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / 1000)); el.textContent = fmtStat(to * e(p), d) + sfx; if (p < 1) requestAnimationFrame(tick); })(performance.now());
+  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / 1000)); el.textContent = pfx + fmtStat(to * e(p), d) + sfx; if (p < 1) requestAnimationFrame(tick); })(performance.now());
 }
 function wireStats(list) {
   const tiles = [...list.children], settle = t => { t.classList.add("go"); statsCounted.add(t.dataset.id); };
   tiles.forEach(t => { if (statsCounted.has(t.dataset.id) || reduce.matches || !("IntersectionObserver" in window)) settle(t); });
   const todo = tiles.filter(t => !t.classList.contains("go")); if (!todo.length) return;
-  tiles.forEach(t => { if (!t.classList.contains("go")) t.querySelectorAll("[data-to]").forEach(n => { n.textContent = fmtStat(0, +n.dataset.d) + (n.dataset.sfx || ""); }); });
+  tiles.forEach(t => { if (!t.classList.contains("go")) t.querySelectorAll("[data-to]").forEach(n => { n.textContent = (n.dataset.pfx || "") + fmtStat(0, +n.dataset.d) + (n.dataset.sfx || ""); }); });
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const t = e.target; io.unobserve(t); settle(t);
     const col = [...list.children].indexOf(t) % 2; t.querySelectorAll("[data-to]").forEach(n => countUp(n, 300 + col * 80));
