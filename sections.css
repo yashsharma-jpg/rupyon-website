@@ -324,7 +324,7 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
 /* ---------- trust (story.html, RupyonSections.init({ moments: "stats" }), which adds .sec--trust to #moments) ----------
    What stands behind every mutual fund, in three bands with one job each, as Stable Money's DICGC section did: the rules (cream, the rule book
    floating over a glow), the scale (one giant figure on a dark ground over a moving floor grid) and three things true for her ₹100 (art, figure, line,
-   no boxes). Bands reveal once (.in, sections.js); the float, the floor and the sparks run on their own clock, transform and opacity only. */
+   no boxes). Bands reveal once (.in, sections.js); the float and the sparks run on their own clock, transform and opacity only. The floor stays still. */
 /* the section's own side padding is uneven (the gutter on the left), so here it steps aside: each band keeps its own, and the scale band runs edge to edge */
 #moments.sec--trust { padding: var(--sec-y) 0 24px; }
 .sec--trust .sec-head, .sec--trust .mdots { display: none; }
@@ -360,9 +360,8 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
   background: radial-gradient(70% 42% at 50% 34%, rgba(249, 115, 22, .34), transparent 72%), var(--ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), 0 100%); }
 .tr-floor { position: absolute; z-index: -1; left: -30%; right: -30%; bottom: 0; height: 52%; overflow: hidden; transform: perspective(420px) rotateX(62deg); transform-origin: 50% 100%;
   -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 90%); mask-image: linear-gradient(to top, #000 15%, transparent 90%); }
-.tr-floor::before { content: ""; position: absolute; left: 0; right: 0; top: -56px; bottom: 0; background-image: linear-gradient(rgba(253, 186, 116, .3) 1px, transparent 1px), linear-gradient(90deg, rgba(253, 186, 116, .3) 1px, transparent 1px);
-  background-size: 56px 56px; background-position: center bottom; animation: trFloor 3.6s linear infinite; }
-@keyframes trFloor { to { transform: translateY(56px); } }
+.tr-floor::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(253, 186, 116, .3) 1px, transparent 1px), linear-gradient(90deg, rgba(253, 186, 116, .3) 1px, transparent 1px);
+  background-size: 56px 56px; background-position: center bottom; }
 .tr-spark i { position: absolute; z-index: -1; left: var(--x); top: var(--y); width: 4px; height: 4px; border-radius: 1px; background: #FDE68A; opacity: 0; animation: trTwinkle 3.2s ease-in-out var(--t) infinite; }
 .tr-spark i:nth-child(3n) { width: 3px; height: 3px; background: var(--brand-300); }
 @keyframes trTwinkle { 45%, 55% { opacity: .9; } }
@@ -426,6 +425,6 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
 }
 @media (prefers-reduced-motion: reduce) {
   .tr-r, .tr-emblem.tr-r, .tr-head em::after { transition: none; }
-  .tr-emblem img, .tr-floor::before, .tr-spark i { animation: none; }
+  .tr-emblem img, .tr-spark i { animation: none; }
   .tr-spark i { opacity: .6; }
 }
