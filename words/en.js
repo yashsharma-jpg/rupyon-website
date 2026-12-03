@@ -376,10 +376,17 @@ RupyonLang.add("en", {
       title: "Is this a real thing, or just an app?",
       sub: "What stands behind every mutual fund in India, the ones on Rupyon included.",
     },
+    head: "Every rupee here follows <em>SEBI’s rules</em>.",
+    headSub: "SEBI, given its powers by an Act of Parliament in 1992, writes the rulebook every mutual fund in India must follow.",
+    three: "Three things true for her ₹100",
     tpl: {
       source: "Source: {name}, {asof}.",
     },
     items: {
+      name: {
+        fig: "Her name",
+        line: "The units are linked to her PAN and recorded by a registrar, not by Rupyon.",
+      },
       aum: {
         pre: "About",
         lead: "Is it only a few people’s money?",

@@ -53,7 +53,7 @@ const rvIO = reduce.matches || !("IntersectionObserver" in window) ? null : new 
   /* a row you swipe (the moments, the protection cards) shows all its cards together, so none fades in mid-swipe */
   const grp = p && p.scrollWidth > p.clientWidth + 1 && !el.matches(".sec-head > *") ? [...p.children] : [el];
   grp.forEach(x => { x.classList.add("in"); rvIO.unobserve(x); });
-  if (el.matches(".moment, .moments, .lane, .stat")) momentsShown = true;
+  if (el.matches(".moment, .moments, .lane")) momentsShown = true;
 }), { rootMargin: "0px 0px -12% 0px" });
 function rv(els, done) {
   if (!rvIO) return;
@@ -161,56 +161,74 @@ function pick(i) {
   list.scrollTo({ left: list.scrollLeft + r.left - lr.left - (lr.width - r.width) / 2, behavior: reduce.matches ? "auto" : "smooth" });
 }
 function restart() { clearInterval(auto); if (fan && !reduce.matches && $("moment-list").classList.contains("open")) auto = setInterval(() => { active = (active + 1) % LIST.length; layoutFan(); }, 3200); }
-/* ---------- stats (story.html, init({ moments: "stats" })): the #moments section shows what stands behind every mutual fund in India ----------
-   Trust markers in Stable Money's DICGC manner: her question, then a big figure, then the institution it comes from. Never a return or a guarantee.
-   The numbers live here, the words in words/<language>.js "stats". Dropping a tile is one line. Source names are proper nouns, kept in English.
-   Tick each figure against its primary report before launch: AMFI's monthly note (aum, accounts; October 2026, read on a page quoting it;
-   refresh about the 10th of each month) and the AMFI-Crisil Factbook 2026 (people). fixed is a figure that doesn't count; word takes it from the words (it translates);
-   pfx goes before the number; hl is the wide first tile. */
-const STATS = [
-  { id: "aum", to: 83.4, d: 1, pfx: "₹", hl: true, name: "AMFI monthly data" },
-  { id: "rules", fixed: "1996" },
-  { id: "held", fixed: "₹0" },
-  { id: "people", to: 6.14, d: 2, name: "AMFI-Crisil Factbook 2026" },
-  { id: "nav", word: true },
-  { id: "accounts", to: 10, d: 0, name: "AMFI monthly data" },
-];
-const statsCounted = new Set();
+/* ---------- trust (story.html, init({ moments: "stats" })): what stands behind every mutual fund in India, in three bands ----------
+   Built the way Stable Money's DICGC section was, one job per band: the rules (the rule book, her question, one strong line), the scale (one giant
+   figure on a dark ground, two smaller ones) and three things true for her ₹100. Each band reveals once as it comes into view; figures count up once.
+   The numbers live here, the words in words/<language>.js "stats". Source names are proper nouns, kept in English. Never a return, never a guarantee.
+   Tick each figure against its primary report before launch: AMFI's monthly note (aum, accounts: October 2026, read on a page quoting it; refresh
+   about the 10th of each month) and the AMFI-Crisil Factbook 2026 (people). */
+const TRUST = {
+  aum: { to: 83.4, d: 1, pfx: "₹", name: "AMFI monthly data" },
+  people: { to: 6.14, d: 2, name: "AMFI-Crisil Factbook 2026" },
+  accounts: { to: 10, d: 0, name: "AMFI monthly data" },
+};
+const TRUST_ART = "assets/story/";
+/* the sparks over the scale band: x %, y %, delay s (fixed, so every visit looks the same) */
+const SPARKS = [[8, 22, 0], [18, 64, .9], [27, 34, 1.7], [36, 78, .4], [44, 16, 2.2], [58, 70, 1.1], [66, 28, .6], [74, 58, 2.6], [83, 20, 1.4], [91, 66, .2], [12, 44, 2.9], [52, 40, 1.9], [88, 40, .8], [31, 12, 2.4]];
+const FLOWER = `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g fill="currentColor"><circle cx="11" cy="5" r="4"/><circle cx="11" cy="17" r="4"/><circle cx="5" cy="11" r="4"/><circle cx="17" cy="11" r="4"/></g><circle cx="11" cy="11" r="2.4" fill="#1A1310"/></svg>`;
+let trustDone = false;
 const fmtStat = (v, d) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 /* room for the finished figure while it counts: a digit is 1ch in tabular numerals, but a "." or "," is far narrower and "%" a little narrower */
 const figWidth = t => [...t].reduce((n, c) => n + (/[0-9]/.test(c) ? 1 : c === "%" ? 0.85 : c === "₹" ? 0.75 : 0.3), 0).toFixed(2) + "ch";
-function statTile(s) {
-  const w = T().stats, it = w.items[s.id], fixed = s.word ? it.fig : s.fixed, pfx = s.pfx || "", fin = fixed || pfx + fmtStat(s.to, s.d) + (s.pct ? "%" : "");
-  const num = fixed ? `<b class="snum">${fixed}</b>` : `<b class="snum" aria-hidden="true" data-to="${s.to}" data-d="${s.d}" data-pfx="${pfx}" data-sfx="${s.pct ? "%" : ""}" style="min-inline-size:${figWidth(fin)}">${fin}</b>`;
-  const meter = s.frac ? `<span class="meter" role="img" aria-label="${it.aria}"><i></i></span>` : "";
-  const src = it.src || fill(w.tpl.source, { name: s.name, asof: it.asof });
-  return `<article class="stat${fixed ? " stat--fixed" : ""}${s.hl ? " stat--hl" : ""}" data-id="${s.id}"${s.frac ? ` style="--f:${s.frac}"` : ""}>
-  <p class="slead">${it.lead}</p>
-  <div class="sfig"${fixed ? "" : ` role="group" aria-label="${it.aria}"`}>${it.pre ? `<span class="spre">${it.pre}</span>` : ""}<span class="srow">${num}<span class="sunit">${it.unit}</span></span></div>
-  ${meter}<p class="sdesc">${it.line}</p>${it.sub ? `<p class="ssub">${it.sub}</p>` : ""}
-  <p class="ssrc">${src}</p></article>`;
+const countNum = (k, cls) => { const s = TRUST[k], pfx = s.pfx || "", fin = pfx + fmtStat(s.to, s.d);
+  return `<b class="${cls}" aria-hidden="true" data-to="${s.to}" data-d="${s.d}" data-pfx="${pfx}" style="min-inline-size:${figWidth(fin)}">${fin}</b>`; };
+function trustHTML() {
+  const w = T().stats, it = w.items, src = k => fill(w.tpl.source, { name: TRUST[k].name, asof: it[k].asof });
+  const mini = (k, i, n) => `<div class="tr-mini tr-r" style="--d:${.4 + i * .1}s" role="group" aria-label="${it[k].aria}"><span class="tr-mpre">${it[k].pre || ""}</span>`
+    + `<span class="tr-mrow">${countNum(k, "tr-mnum")}<span class="tr-munit">${it[k].unit}</span></span><p>${it[k].line}<sup>${n}</sup></p></div>`;
+  const three = [["held", "story-locker-keeper", "₹0", it.held.unit, it.held.line, 3], ["name", "story-id-card", it.name.fig, "", it.name.line, 0], ["nav", "story-register", it.nav.fig, "", it.nav.line, 4]];
+  return `<div class="tr-rules">
+    <div class="tr-emblem tr-r" aria-hidden="true"><i class="tr-glow"></i><img src="${TRUST_ART}story-rule-book.webp" alt="" width="168" height="168"></div>
+    <p class="tr-ask tr-r" style="--d:.08s">${w.sec.title}</p>
+    <h2 class="tr-head tr-r" id="trust-h" style="--d:.14s">${w.head}</h2>
+    <p class="tr-sub tr-r" style="--d:.22s">${w.headSub}</p>
+    <p class="tr-chip tr-r" style="--d:.3s">${it.rules.src}</p>
+  </div>
+  <div class="tr-scale">
+    <div class="tr-floor" aria-hidden="true"></div>
+    <div class="tr-spark" aria-hidden="true">${SPARKS.map(([x, y, t]) => `<i style="--x:${x}%;--y:${y}%;--t:${t}s"></i>`).join("")}</div>
+    <div class="tr-orn tr-r" aria-hidden="true"><i></i>${FLOWER}<i></i></div>
+    <p class="tr-q tr-r" style="--d:.06s">${it.aum.lead}</p>
+    <div class="tr-big tr-r" style="--d:.12s" role="group" aria-label="${it.aum.aria}"><span class="tr-pre">${it.aum.pre}</span><span class="tr-row">${countNum("aum", "tr-num")}<span class="tr-unit">${it.aum.unit}</span></span></div>
+    <p class="tr-line tr-r" style="--d:.3s">${it.aum.line}<sup>1</sup></p>
+    <div class="tr-pair">${mini("people", 0, 2)}${mini("accounts", 1, 1)}</div>
+  </div>
+  <div class="tr-three">
+    <h3 class="tr-3h tr-r">${w.three}</h3>
+    <ol class="tr-cols">${three.map(([k, art, fig, unit, line, n], i) => `<li class="tr-r" style="--d:${.08 + i * .1}s"><img src="${TRUST_ART}${art}.webp" alt="" width="160" height="160" loading="lazy">`
+      + `<b class="tr-fig${k === "held" ? "" : " tr-fig--word"}">${fig}</b>${unit ? `<span class="tr-fu">${unit}</span>` : ""}<p>${line}${n ? `<sup>${n}</sup>` : ""}</p></li>`).join("")}</ol>
+    <ol class="tr-src">${[src("aum"), src("people"), it.held.src, it.nav.src].map(t => `<li>${t}</li>`).join("")}</ol>
+  </div>`;
 }
-/* count once, 1s, ease-out, when 45% of the tile is on screen; the figure lands rather than stops. Under reduced motion, or once counted, the final figure is written at render */
+/* count once, 1.2s, ease-out; the figure lands rather than stops. Under reduced motion, or once counted, the final figure is written at render */
 function countUp(el, delay) {
-  const to = +el.dataset.to, d = +el.dataset.d, pfx = el.dataset.pfx || "", sfx = el.dataset.sfx || "", e = (countUp.e = countUp.e || bezier(.23, 1, .32, 1));
-  if (reduce.matches) { el.textContent = pfx + fmtStat(to, d) + sfx; return; }
+  const to = +el.dataset.to, d = +el.dataset.d, pfx = el.dataset.pfx || "", e = (countUp.e = countUp.e || bezier(.23, 1, .32, 1));
+  if (reduce.matches) { el.textContent = pfx + fmtStat(to, d); return; }
   const t0 = performance.now() + delay;
-  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / 1000)); el.textContent = pfx + fmtStat(to * e(p), d) + sfx; if (p < 1) requestAnimationFrame(tick); })(performance.now());
+  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / 1200)); el.textContent = pfx + fmtStat(to * e(p), d); if (p < 1) requestAnimationFrame(tick); })(performance.now());
 }
-function wireStats(list) {
-  const tiles = [...list.children], settle = t => { t.classList.add("go"); statsCounted.add(t.dataset.id); };
-  tiles.forEach(t => { if (statsCounted.has(t.dataset.id) || reduce.matches || !("IntersectionObserver" in window)) settle(t); });
-  const todo = tiles.filter(t => !t.classList.contains("go")); if (!todo.length) return;
-  tiles.forEach(t => { if (!t.classList.contains("go")) t.querySelectorAll("[data-to]").forEach(n => { n.textContent = (n.dataset.pfx || "") + fmtStat(0, +n.dataset.d) + (n.dataset.sfx || ""); }); });
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; const t = e.target; io.unobserve(t); settle(t);
-    const col = [...list.children].indexOf(t) % 2; t.querySelectorAll("[data-to]").forEach(n => countUp(n, 300 + col * 80));
-  }), { threshold: .45 });
-  todo.forEach(t => io.observe(t));
+/* each band shows (.in) once a quarter of it is on screen; its figures count from zero then */
+function wireTrust(root) {
+  const bands = [...root.querySelectorAll(".tr-rules, .tr-scale, .tr-three")];
+  if (trustDone || reduce.matches || !("IntersectionObserver" in window)) { bands.forEach(b => b.classList.add("in")); return; }
+  bands.forEach(b => b.querySelectorAll("[data-to]").forEach(n => { n.textContent = (n.dataset.pfx || "") + fmtStat(0, +n.dataset.d); }));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const b = e.target; io.unobserve(b); b.classList.add("in");
+    b.querySelectorAll("[data-to]").forEach((n, i) => countUp(n, 250 + i * 150)); if (bands.every(x => x.classList.contains("in"))) trustDone = true; }), { threshold: .25 });
+  bands.forEach(b => io.observe(b));
 }
 function renderMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list) return;
-  if (statsMode) { list.innerHTML = STATS.map(statTile).join(""); dots.innerHTML = ""; dots.setAttribute("aria-hidden", "true"); rv(list.children, momentsShown); wireStats(list); return; }
+  if (statsMode) { list.innerHTML = trustHTML(); wireTrust(list); return; }
   list.innerHTML = goalsMode ? goalLanes() : LIST.map((m, i) => card(m, i, fan ? ' tabindex="0"' : "")).join("");
   dots.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-label="${nameOf(m, i)}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
   dots.toggleAttribute("aria-hidden", !fan); if (!fan) dots.setAttribute("aria-hidden", "true");
@@ -228,6 +246,7 @@ function labelToggle(t = gTab) {
 }
 function wireMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list || wired) return; wired = true;
+  if (statsMode) return;
   if (goalsMode) {
     /* the row is the tab panel: it takes focus (which holds it still) and its arrow keys step through the cards */
     list.tabIndex = 0;
@@ -396,9 +415,11 @@ function init(opts = {}) {
   fan = !!opts.fan;
   if (opts.moments === "goals") { goalsMode = true; fan = false; LIST = EVERYDAY;
     const list = $("moment-list"); if (list) { list.classList.add("moments--goals"); list.setAttribute("aria-label", "Everyday needs and big goals"); } }
+  /* stats: the section becomes the trust bands (it brings its own heading, so the shared one steps aside) */
   if (opts.moments === "stats") { statsMode = true; fan = false;
-    const list = $("moment-list"); if (list) { list.classList.add("moments--stats"); list.removeAttribute("tabindex"); list.setAttribute("role", "list"); list.setAttribute("aria-label", "Who invests in mutual funds"); }
-    const head = document.querySelector("#moments .sec-head"); if (head && !head.querySelector(".stat-note")) head.insertAdjacentHTML("afterbegin", `<img class="stat-note" src="${ART}dabba-note-flat.png" alt="" width="56" height="37">`); }
+    const sec = $("moments"), list = $("moment-list");
+    if (sec) { sec.classList.add("sec--trust"); sec.setAttribute("aria-labelledby", "trust-h"); }
+    if (list) { list.className = "trust"; list.removeAttribute("tabindex"); list.removeAttribute("role"); list.removeAttribute("aria-label"); } }
   lang = RupyonLang.code;
   document.querySelectorAll(".sec-head").forEach(h => rv(h.children));
   rv(document.querySelectorAll("#language .lang"));
