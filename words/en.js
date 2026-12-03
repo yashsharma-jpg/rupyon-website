@@ -317,5 +317,17 @@ RupyonLang.add("en", {
       { q: "Can I use Rupyon in my language?", a: "Yes. Rupyon speaks eight languages: English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada and Bengali." },
     ],
   },
-  versions: { site: "Original", kiwi: "Kiwi beats", moodboard: "Moodboard", goals: "Goals", clean: "Clean", others: "Others", planner: "Planner", chat: "Chat", try: "Try it", listen: "Listen", reels: "Reels", learn: "Learn", doors: "Doors" },
+  fund: {
+    note: "The fund story (fund.html): the Original story with mutual funds named. tin is the line as the tin becomes the app; mind is where her money sits; cards are its three facts (title, then a short second line). State facts only: never say SEBI approves or protects Rupyon, and never call it safe or guaranteed.",
+    tin: "Maa’s tin, now a mutual fund.",
+    mind: "Not in the tin. Not with us either.",
+    stamp: "Mutual fund",
+    stampSub: "SEBI’s rules · In her name",
+    cards: [
+      ["SEBI sets the rules", "for every mutual fund in India"],
+      ["A custodian holds it", "not Rupyon, not the fund house"],
+      ["Units in her name", "linked to her PAN, with the registrar"],
+    ],
+  },
+  versions: { site: "Original", kiwi: "Kiwi beats", moodboard: "Moodboard", goals: "Goals", fund: "Fund story", clean: "Clean", others: "Others", planner: "Planner", chat: "Chat", try: "Try it", listen: "Listen", reels: "Reels", learn: "Learn", doors: "Doors" },
 });

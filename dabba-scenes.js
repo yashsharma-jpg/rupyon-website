@@ -198,9 +198,7 @@
       return rings(170, 341, p) + device({ hand: { kind: "hold", wipe: E(P(p, 0.04, 0.3)) }, pages: push > 0 ? [["sip", -0.28 * push], ["sips", 1 - push]] : [["sip", 0]],
         press: { k: "sip", op: 0.55 * P(p, 0.42, 0.47) * (1 - P(p, 0.5, 0.55)) }, tap: { k: "sip", q } }); },
     /* 5 The need. The phone drops away with the hand, her daughter and the fee arrive */
-    p => { const up = E(C(p / 0.35)), pop = 1 + 0.04 * Math.sin(Math.PI * C((p - 0.35) / 0.2)), a = P(p, 0.12, 0.3), off = L(0, 720, EI(P(p, 0, 0.3)));
-      return `<g opacity="${1 - E(P(p, 0, 0.3))}">${SKY}/></g>` + (off < 719 ? device({ off, hand: { kind: "hold" }, pages: [["sips", 0]] }) : "")
-        + `<g opacity="${a}"><circle cx="180" cy="400" r="${L(130, 180, up)}" fill="${CREAM}"/><g transform="translate(0 ${L(70, 0, up)})"><g transform="translate(180 505) scale(${pop}) translate(-180 -505)">` + girl("₹1,500") + `</g></g></g>`; },
+    p => need(p),
     /* 6 Maa hai na. The phone comes back in her thumb's pose on Withdraw; the thumb presses Continue, the app pushes to Money credited, the money goes to the fee slip, which is paid; it rests */
     p => { const push = E(P(p, 0.54, 0.7)), q = P(p, 0.4, 0.54), off = L(720, 0, E(P(p, 0.06, 0.3))), fq = P(p, 0.66, 0.84);
       const fly = E(P(p, 0.58, 0.76)), slipOp = P(p, 0.74, 0.82), tick = P(p, 0.84, 0.92), bq = P(p, 0.62, 0.86);
@@ -215,12 +213,76 @@
       return leaving + device({ sx: 80, sy: 90, h: 446, off: L(720, 0, E(P(p, 0.2, 0.45))), pages: [["lang", 0]], shadow: true }) + tokens(E(P(p, 0.38, 0.7))); },
   ];
 
+  /* beat 5 on its own: phone false when the phone has already left (the fund story's beat before it takes it away) */
+  function need(p, phone = true) {
+    const up = E(C(p / 0.35)), pop = 1 + 0.04 * Math.sin(Math.PI * C((p - 0.35) / 0.2)), a = P(p, 0.12, 0.3), off = L(0, 720, EI(P(p, 0, 0.3)));
+    return `<g opacity="${1 - E(P(p, 0, 0.3))}">${SKY}/></g>` + (phone && off < 719 ? device({ off, hand: { kind: "hold" }, pages: [["sips", 0]] }) : "")
+      + `<g opacity="${a}"><circle cx="180" cy="400" r="${L(130, 180, up)}" fill="${CREAM}"/><g transform="translate(0 ${L(70, 0, up)})"><g transform="translate(180 505) scale(${pop}) translate(-180 -505)">` + girl("₹1,500") + `</g></g></g>`;
+  }
+
+  /* ---------- the fund story (fund.html): the same beats, with mutual funds named and a beat for who minds her money ----------
+     Its words are "fund" in words/<language>.js. No regulator's logo is drawn: the SEBI card gets a plain rule book, the other two the app's own protection art */
+  const PROTECT = window.PROTECT_ASSETS || "assets/protect/";
+  const fw = k => window.RupyonLang ? RupyonLang.words(LANG).fund[k] : k;
+  /* how wide a line is: measured on a canvas in the page's fonts (once they are in, every redraw measures right), else a rough 0.56em a character */
+  const ruler = typeof document !== "undefined" && document.createElement("canvas").getContext("2d");
+  const width = (t, size, weight) => { if (!ruler) return t.length * size * 0.56; ruler.font = `${weight} ${size}px ${FONT}`; return ruler.measureText(t).width; };
+  /* text squeezed to max wide when a language runs longer than the room */
+  const fitText = (x, y, size, fill, t, max, anchor = "start", weight = 600) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${FONT}" font-weight="${weight}" font-size="${size}" fill="${fill}"${width(t, size, weight) > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : ""}>${t}</text>`;
+  /* the same, broken at spaces into at most two lines (the second is squeezed if it still runs over) */
+  function wrapText(x, y, size, lead, fill, t, max, weight = 400) {
+    const fits = u => width(u, size, weight) <= max, words = t.split(" ");
+    let a = "";
+    while (words.length && fits((a + " " + words[0]).trim())) a = (a + " " + words.shift()).trim();
+    if (!a) a = words.shift() || "";
+    return fitText(x, y, size, fill, a, max, "start", weight) + (words.length ? fitText(x, y + lead, size, fill, words.join(" "), max, "start", weight) : "");
+  }
+  /* the stamp that comes down on the phone as the tin becomes the app: q lands it (it drops from 1.35x, ease-out), out fades it */
+  function stamp(q, out = 0) {
+    if (q <= 0 || out >= 1) return "";
+    const cx = 236, cy = 206, w = 168, s = L(1.35, 1, E(q)); // beside "Liquid Fund" on the Start SIP screen, clear of its button
+    return `<g opacity="${(C(q * 3) * (1 - out)).toFixed(3)}" transform="translate(${cx} ${cy}) rotate(-6) scale(${s.toFixed(4)}) translate(${-cx} ${-cy})">`
+      + `<rect x="${cx - w / 2}" y="${cy - 26}" width="${w}" height="52" rx="12" fill="#fff" stroke="${ORANGE}" stroke-width="2"/><rect x="${cx - w / 2 + 4}" y="${cy - 22}" width="${w - 8}" height="44" rx="9" fill="none" stroke="${ORANGE}" stroke-width="1" stroke-dasharray="3 3"/>`
+      + fitText(cx, cy - 3, 14, ORANGE, fw("stamp"), w - 24, "middle", 700) + fitText(cx, cy + 14, 9.5, INK, fw("stampSub"), w - 24, "middle", 500) + `</g>`;
+  }
+  /* the three facts, as cards that rise one after another (ease-out, 40px), then rest; out drops them off the bottom (ease-in), the last one first */
+  function bookIcon(x, y) {
+    return `<rect x="${x}" y="${y}" width="46" height="58" rx="6" fill="${ORANGE}"/><rect x="${x + 6}" y="${y + 4}" width="36" height="50" rx="3" fill="#fff"/>`
+      + [12, 20, 28, 36].map((dy, i) => `<rect x="${x + 11}" y="${y + 4 + dy}" width="${[24, 18, 22, 14][i]}" height="3" rx="1.5" fill="#EBDDCB"/>`).join("")
+      + `<rect x="${x}" y="${y}" width="8" height="58" rx="3" fill="#EA580C"/>`;
+  }
+  function mind(p, out = 0) {
+    const cards = fw("cards"), art = [null, "protect-vault", "protect-certificate"];
+    let s = "";
+    cards.forEach(([t, sub], i) => {
+      const q = E(P(p, 0.22 + i * 0.12, 0.42 + i * 0.12)), o = EI(P(out, (2 - i) * 0.12, (2 - i) * 0.12 + 0.6)); if (q <= 0 || o >= 1) return;
+      const x = 34, y = 190 + i * 112 + L(40, 0, q) + L(0, 720, o), w = 292, h = 96;
+      s += `<g opacity="${C(q * 2).toFixed(3)}"><rect x="${x}" y="${y + 4}" width="${w}" height="${h}" rx="20" fill="${INK}" opacity=".06"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="#fff" stroke="#F3DFC4"/>`
+        + (art[i] ? `<image href="${PROTECT}${art[i]}.png" x="${x + 12}" y="${y + 13}" width="70" height="70" preserveAspectRatio="xMidYMid meet"/>` : bookIcon(x + 24, y + 19))
+        + fitText(x + 94, y + 38, 15.5, INK, t, w - 108) + wrapText(x + 94, y + 59, 11.5, 15, "#6B5545", sub, w - 108) + `</g>`;
+    });
+    return s;
+  }
+  const fundBeats = [
+    beats[0], beats[1],
+    /* 3 Into the phone, and the stamp comes down once the app is showing */
+    p => beats[2](p) + stamp(P(p, 0.74, 0.86)),
+    /* 4 In her hand. The stamp lifts away as the hand comes round */
+    p => beats[3](p) + stamp(1, E(P(p, 0, 0.12))),
+    /* 5 Who minds it. The phone and hand drop away, the rings fade, the three cards rise */
+    p => { const off = L(0, 720, EI(P(p, 0, 0.22))), r = 1 - E(P(p, 0, 0.15));
+      return (r > 0 ? `<g opacity="${r.toFixed(3)}">${rings(170, 341, 1)}</g>` : "") + (off < 719 ? device({ off, hand: { kind: "hold" }, pages: [["sips", 0]] }) : "") + mind(p); },
+    /* 6 The need. The cards drop away (over the sky, under nothing) while her daughter and the fee arrive */
+    p => need(p, false) + mind(1, P(p, 0, 0.3)),
+    beats[5], beats[6],
+  ];
+
   const FILES = ["dabba-kitchen-wall", "dabba-shelf", "dabba-tin-body", "dabba-tin-lid-steel", "dabba-tin-lid-orange", "dabba-note-rolled", "dabba-note-flat", "dabba-jar-left", "dabba-jar-right",
     "hand-phone-hold-woman-v2-screen", "hand-phone-thumb-woman-v2-screen", "dabba-daughter-slip"];
   /* decode the illustrations once, so scrubbing doesn't flash */
-  function preload() { FILES.forEach(n => { new Image().src = IMG + n + ".png"; }); ["sip-setup-fit", "sips", "redeem", "redeem-done", "welcome", "language"].forEach(n => { new Image().src = SHOTS + n + ".jpg"; }); const t = new Image(); t.src = TURN; }
+  function preload() { FILES.forEach(n => { new Image().src = IMG + n + ".png"; }); ["protect-vault", "protect-certificate"].forEach(n => { new Image().src = PROTECT + n + ".png"; }); ["sip-setup-fit", "sips", "redeem", "redeem-done", "welcome", "language"].forEach(n => { new Image().src = SHOTS + n + ".jpg"; }); const t = new Image(); t.src = TURN; }
 
   const setLang = l => { LANG = window.RupyonLang && RupyonLang.has(l) ? l : "en"; };
 
-  window.DabbaScenes = { setLang, E, C, L, INK, ORANGE, CREAM, RED, SKIN, SKIN2, DEFS, rays, phone, header, rings, pills, tokens, cta, beats, preload };
+  window.DabbaScenes = { setLang, E, C, L, INK, ORANGE, CREAM, RED, SKIN, SKIN2, DEFS, rays, phone, header, rings, pills, tokens, cta, beats, fundBeats, preload };
 })();
