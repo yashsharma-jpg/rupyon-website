@@ -2,3 +2,4 @@
 .env*
 .netlify
 .DS_Store
+assets/story/*.png

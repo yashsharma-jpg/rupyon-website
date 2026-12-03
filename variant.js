@@ -3,7 +3,7 @@
    It shows when the page is on its own, or when the presenting page (index.html) has stepped aside on a phone;
    on a wider screen index.html has the same switch in its bar. The choice is remembered on this device. */
 (function () {
-  const PAGES = [["site.html", "Original"], ["kiwi.html", "Kiwi beats"], ["moodboard.html", "Moodboard"], ["goals.html", "Goals"], ["fund.html", "Fund story"]]; // names in each language: words/<language>.js, "versions"
+  const PAGES = [["site.html", "Original"], ["kiwi.html", "Kiwi beats"], ["moodboard.html", "Moodboard"], ["goals.html", "Goals"], ["fund.html", "Fund story"], ["story.html", "Her name on it"]]; // names in each language: words/<language>.js, "versions"
   const OTHERS = [];
   const ALL = PAGES.concat(OTHERS);
   const file = (ALL.find(([f]) => location.pathname.endsWith(f)) || PAGES[0])[0], inOthers = OTHERS.some(([f]) => f === file);

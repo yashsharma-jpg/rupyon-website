@@ -1,5 +1,5 @@
 /* Rupyon sections: the words, moments, calculator, protection carousel, reveals, nav state and smooth anchors shared by every version of the site.
-   A page calls RupyonSections.init({ fan, moments }) once (moments: "goals" swaps the story cards for the goal cards, goals.html), then RupyonSections.setLang(l) whenever it changes language, and RupyonSections.goTo(hash) for hash jumps. */
+   A page calls RupyonSections.init({ fan, moments }) once (moments: "goals" swaps the story cards for the goal cards, goals.html; moments: "stats" swaps them for the stats tiles, story.html), then RupyonSections.setLang(l) whenever it changes language, and RupyonSections.goTo(hash) for hash jumps. */
 window.RupyonSections = (() => {
 let lang = "en";
 /* ---------- words: every word is in words/<language>.js (lang.js loads and switches them); here are only the figures ---------- */
@@ -42,7 +42,7 @@ const ART = "assets/dabba/";
 const BANK_ICON = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 7l7-4 7 4M3.5 7.5v5M7 7.5v5M11 7.5v5M14.5 7.5v5M2 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-let fan = false, started = false, LIST = MOMENTS, goalsMode = false;
+let fan = false, started = false, LIST = MOMENTS, goalsMode = false, statsMode = false;
 
 /* ---------- reveals: one system. Heads, cards and the calculator enter with opacity 0 and 24px down, once, 12% inside the screen,
    staggered 60ms and capped at four items. Under reduced motion nothing is hidden at all. ---------- */
@@ -53,7 +53,7 @@ const rvIO = reduce.matches || !("IntersectionObserver" in window) ? null : new 
   /* a row you swipe (the moments, the protection cards) shows all its cards together, so none fades in mid-swipe */
   const grp = p && p.scrollWidth > p.clientWidth + 1 && !el.matches(".sec-head > *") ? [...p.children] : [el];
   grp.forEach(x => { x.classList.add("in"); rvIO.unobserve(x); });
-  if (el.matches(".moment, .moments, .lane")) momentsShown = true;
+  if (el.matches(".moment, .moments, .lane, .stat")) momentsShown = true;
 }), { rootMargin: "0px 0px -12% 0px" });
 function rv(els, done) {
   if (!rvIO) return;
@@ -161,8 +161,55 @@ function pick(i) {
   list.scrollTo({ left: list.scrollLeft + r.left - lr.left - (lr.width - r.width) / 2, behavior: reduce.matches ? "auto" : "smooth" });
 }
 function restart() { clearInterval(auto); if (fan && !reduce.matches && $("moment-list").classList.contains("open")) auto = setInterval(() => { active = (active + 1) % LIST.length; layoutFan(); }, 3200); }
+/* ---------- stats (story.html, init({ moments: "stats" })): the #moments section tells who invests, one paper tile per figure ----------
+   The numbers live here, the words in words/<language>.js "stats". Dropping a tile is one line. Source names are proper nouns, kept in English.
+   Every figure was read on a page that quotes its primary report, not in the PDF itself: tick each against the source before launch (build-report.md).
+   Refresh: AMFI monthly data lands about the 10th of each month (accounts tile: November 2026 due about 10 Dec 2026); the Factbook and the CAMS report yearly.
+   frac draws the meter (a share of investors, never money). */
+const STATS = [
+  { id: "women", to: 1.61, d: 2, frac: .264, name: "AMFI-Crisil Factbook 2026" },
+  { id: "towns", to: 45, d: 0, frac: .45, pct: true, name: "CAMS, Report on Women Investors 2026" },
+  { id: "sip", to: 58, d: 0, frac: .58, pct: true, name: "CAMS, Report on Women Investors 2026" },
+  { id: "accounts", to: 10, d: 0, name: "AMFI monthly data" },
+  { id: "people", to: 6.14, d: 2, name: "AMFI-Crisil Factbook 2026" },
+  { id: "start", fixed: "₹100", own: true },
+];
+const statsCounted = new Set();
+const fmtStat = (v, d) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+/* room for the finished figure while it counts: a digit is 1ch in tabular numerals, but a "." or "," is far narrower and "%" a little narrower */
+const figWidth = t => [...t].reduce((n, c) => n + (/[0-9]/.test(c) ? 1 : c === "%" ? 0.85 : 0.3), 0).toFixed(2) + "ch";
+function statTile(s) {
+  const w = T().stats, it = w.items[s.id], fin = s.fixed || fmtStat(s.to, s.d) + (s.pct ? "%" : "");
+  const num = s.fixed ? `<b class="snum">${s.fixed}</b>` : `<b class="snum" aria-hidden="true" data-to="${s.to}" data-d="${s.d}" data-sfx="${s.pct ? "%" : ""}" style="min-inline-size:${figWidth(fin)}">${fin}</b>`;
+  const meter = s.frac ? `<span class="meter" role="img" aria-label="${it.aria}"><i></i></span>` : "";
+  const src = s.own ? w.own : fill(w.tpl.source, { name: s.name, asof: it.asof });
+  return `<article class="stat${s.fixed ? " stat--start" : ""}" data-id="${s.id}"${s.frac ? ` style="--f:${s.frac}"` : ""}>
+  <p class="slead">${it.lead}</p>
+  <div class="sfig"${s.fixed ? "" : ` role="group" aria-label="${it.aria}"`}>${it.pre ? `<span class="spre">${it.pre}</span>` : ""}<span class="srow">${num}<span class="sunit">${it.unit}</span></span></div>
+  ${meter}<p class="sdesc">${it.line}</p>${it.sub ? `<p class="ssub">${it.sub}</p>` : ""}
+  <p class="ssrc">${src}</p></article>`;
+}
+/* count once, 1s, ease-out, when 45% of the tile is on screen; the figure lands rather than stops. Under reduced motion, or once counted, the final figure is written at render */
+function countUp(el, delay) {
+  const to = +el.dataset.to, d = +el.dataset.d, sfx = el.dataset.sfx || "", e = (countUp.e = countUp.e || bezier(.23, 1, .32, 1));
+  if (reduce.matches) { el.textContent = fmtStat(to, d) + sfx; return; }
+  const t0 = performance.now() + delay;
+  (function tick(now) { const p = Math.min(1, Math.max(0, (now - t0) / 1000)); el.textContent = fmtStat(to * e(p), d) + sfx; if (p < 1) requestAnimationFrame(tick); })(performance.now());
+}
+function wireStats(list) {
+  const tiles = [...list.children], settle = t => { t.classList.add("go"); statsCounted.add(t.dataset.id); };
+  tiles.forEach(t => { if (statsCounted.has(t.dataset.id) || reduce.matches || !("IntersectionObserver" in window)) settle(t); });
+  const todo = tiles.filter(t => !t.classList.contains("go")); if (!todo.length) return;
+  tiles.forEach(t => { if (!t.classList.contains("go")) t.querySelectorAll("[data-to]").forEach(n => { n.textContent = fmtStat(0, +n.dataset.d) + (n.dataset.sfx || ""); }); });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const t = e.target; io.unobserve(t); settle(t);
+    const col = [...list.children].indexOf(t) % 2; t.querySelectorAll("[data-to]").forEach(n => countUp(n, 300 + col * 80));
+  }), { threshold: .45 });
+  todo.forEach(t => io.observe(t));
+}
 function renderMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list) return;
+  if (statsMode) { list.innerHTML = STATS.map(statTile).join(""); dots.innerHTML = ""; dots.setAttribute("aria-hidden", "true"); rv(list.children, momentsShown); wireStats(list); return; }
   list.innerHTML = goalsMode ? goalLanes() : LIST.map((m, i) => card(m, i, fan ? ' tabindex="0"' : "")).join("");
   dots.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-label="${nameOf(m, i)}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
   dots.toggleAttribute("aria-hidden", !fan); if (!fan) dots.setAttribute("aria-hidden", "true");
@@ -339,7 +386,7 @@ function initAnchors() {
 /* ---------- the API each page calls ---------- */
 function setLang(l) {
   lang = RupyonLang.has(l) ? l : "en";
-  const w = T().sections, g = goalsMode ? T().goals.sec : null;
+  const w = T().sections, g = goalsMode ? T().goals.sec : statsMode ? T().stats.sec : null;
   document.querySelectorAll("[data-t]").forEach(el => { const k = el.dataset.t, t = g && GKEY[k] ? g[GKEY[k]] : w[k]; if (t != null) el.textContent = t; });
   renderMoments(); updateCalc();
 }
@@ -348,6 +395,9 @@ function init(opts = {}) {
   fan = !!opts.fan;
   if (opts.moments === "goals") { goalsMode = true; fan = false; LIST = EVERYDAY;
     const list = $("moment-list"); if (list) { list.classList.add("moments--goals"); list.setAttribute("aria-label", "Everyday needs and big goals"); } }
+  if (opts.moments === "stats") { statsMode = true; fan = false;
+    const list = $("moment-list"); if (list) { list.classList.add("moments--stats"); list.removeAttribute("tabindex"); list.setAttribute("role", "list"); list.setAttribute("aria-label", "Who invests in mutual funds"); }
+    const head = document.querySelector("#moments .sec-head"); if (head && !head.querySelector(".stat-note")) head.insertAdjacentHTML("afterbegin", `<img class="stat-note" src="${ART}dabba-note-flat.png" alt="" width="56" height="37">`); }
   lang = RupyonLang.code;
   document.querySelectorAll(".sec-head").forEach(h => rv(h.children));
   rv(document.querySelectorAll("#language .lang"));

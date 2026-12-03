@@ -320,3 +320,46 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
   .moments--goals .moment.goal { transition: none; }
   .mthumb, .mtabs button { transition: none; }
 }
+
+/* ---------- stats tiles (story.html, RupyonSections.init({ moments: "stats" }), which adds .moments--stats) ----------
+   One paper tile per figure: her moment first, then the number lands (sections.js counts it once), then the source. Not tilted, no shadow motion:
+   the calm frame the numbers need. Meter = a share of investors, never money. The tile fades up with .rv; the count, meter and source are keyed on .go. */
+.moments.moments--stats { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 16px; overflow: visible; scroll-snap-type: none; margin-inline: 0; padding: 0; }
+.moments--stats + .mdots { display: none; }
+.stat-note { display: block; width: 56px; height: auto; margin: 0 0 12px; rotate: -4deg; filter: drop-shadow(0 6px 8px rgba(26, 19, 16, .12)); }
+.stat { background: var(--card); border: 1px solid var(--brand-100); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.stat .slead { margin: 0; font: 600 22px/30px var(--f-head); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+:root:not([lang="en"]) .stat .slead { font-family: var(--f-script); line-height: 32px; letter-spacing: 0; }
+.sfig { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.spre { font: 500 14px/20px var(--f-body); color: var(--ink-2); }
+.srow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.snum { font: 600 56px/60px var(--f-head); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--brand-600); display: inline-block; contain: paint; }
+.sunit { font: 600 22px/30px var(--f-head); color: var(--brand-700); opacity: 0; transition: opacity .3s var(--ease-out) .8s; min-width: 0; }
+:root:not([lang="en"]) .sunit { font-family: var(--f-script); font-size: 20px; line-height: 30px; }
+.stat.go .sunit, .stat--start .sunit { opacity: 1; }
+.meter { display: block; height: 8px; border-radius: 4px; background: var(--brand-100); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--brand-500); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1s var(--ease-out) .3s; }
+.stat.go .meter i { transform: scaleX(var(--f)); }
+.stat .sdesc { margin: 0; font: 400 16px/24px var(--f-body); color: var(--ink); }
+.stat .ssub { margin: 0; font: 600 18px/26px var(--f-head); color: var(--brand-700); }
+:root:not([lang="en"]) .stat .sdesc, :root:not([lang="en"]) .stat .ssub { font-family: var(--f-script); line-height: 26px; }
+.stat .ssrc { margin: 4px 0 0; font: 400 12px/18px var(--f-body); color: var(--ink-2); opacity: 0; transition: opacity .3s var(--ease-out) 1s; }
+.stat.go .ssrc, .stat--start .ssrc { opacity: 1; }
+.stat--start { background: var(--brand-100); border-color: var(--brand-200); }
+.stat--start .meter { display: none; }
+@media (min-width: 900px) {
+  .moments.moments--stats { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .stat { padding: 32px; display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; }
+  .stat > * { margin-top: 12px; } .stat > .slead { grid-row: 1; margin-top: 0; } .stat > .sfig { grid-row: 2; } .stat > .meter { grid-row: 3; } .stat > .sdesc { grid-row: 4; } .stat > .ssub { grid-row: 5; margin-top: 8px; } .stat > .ssrc { grid-row: 6; margin-top: 16px; }
+  .stat:nth-child(1) { grid-column: span 7; } .stat:nth-child(2) { grid-column: span 5; }
+  .stat:nth-child(3) { grid-column: span 5; } .stat:nth-child(4) { grid-column: span 7; }
+  .stat:nth-child(5), .stat:nth-child(6) { grid-column: span 12; }
+  .moments--stats { grid-auto-rows: auto; }
+  .stat .slead { font-size: 26px; line-height: 34px; } :root:not([lang="en"]) .stat .slead { line-height: 38px; }
+  .snum { font-size: 72px; line-height: 72px; }
+  .sunit { font-size: 26px; line-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter i { transition: none; transform: scaleX(var(--f)); }
+  .sunit, .stat .ssrc { transition: none; opacity: 1; }
+}

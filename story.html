@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rupyon · Maa hai na</title>
+<link rel="icon" href="brand/rupyon-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="sections.css">
+<style>
+/* Rupyon site, variation "Her name on it": the mutual fund story. Kiwi's engine (GSAP ScrollTrigger, one scrubbed timeline, so it plays backwards too)
+   on a tabletop of paper sheets. A camera glides over the table from sheet to sheet: Maa's tin, the blank ledger, the pot many women put ₹100 into,
+   her units, the rule book, the desks (who runs the pot, who holds the money, Rupyon holds none), the register with her name, the price and the exit.
+   Every word on a sheet is live HTML text, never baked into art. Art that is not drawn yet (assets/story/, see rupyon-story-art-prompts.md) is drawn
+   here in SVG and CSS and swaps for the file when it appears (swapArt). Tokens, buttons, nav and every section live in sections.css. */
+
+/* ---------- words that rise into place ---------- */
+.rise .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.rise .w > span { display: inline-block; transform: translateY(105%); transition: transform .7s var(--ease-out); transition-delay: calc(var(--i) * 45ms); }
+.rise .ln { display: block; }
+.rise.on0 .l0 .w > span, .rise.on1 .l1 .w > span { transform: none; }
+
+/* ---------- opener ---------- */
+.opener { position: relative; height: 840svh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.frame { position: absolute; inset: 0; background: var(--canvas); overflow: hidden; }
+.fit { position: absolute; left: 50%; top: 50%; width: 360px; height: 640px; transform-origin: 0 0; }
+.side { display: contents; }
+.copy { position: absolute; left: var(--gutter); right: var(--gutter); text-align: center; pointer-events: none; z-index: 5; }
+.copy.top { top: calc(10svh + 8px); }
+.copy.bottom { bottom: 9svh; }
+.copy .line { margin: 0; font: 600 24px/1.25 var(--f-head); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+.copy .ln + .ln { margin-top: 2px; }
+:root:not([lang="en"]) .copy .line { font: 600 20px/1.4 var(--f-script); letter-spacing: 0; }
+.sfine { margin: 6px 0 0; font: 500 13px/1.4 var(--f-body); color: var(--ink-2); opacity: 0; transform: translateY(6px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); }
+:root:not([lang="en"]) .sfine { font-family: var(--f-script); }
+.sfine.show { opacity: 1; transform: none; }
+.chap { display: none; }
+.cta { position: absolute; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: calc(4svh + 28px); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); pointer-events: none; }
+.cta.show { opacity: 1; transform: none; pointer-events: auto; }
+.cta .risk { max-width: 34ch; }
+.rail { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(249, 115, 22, .15); }
+.rail span { display: block; height: 100%; width: 100%; background: var(--brand-500); transform: scaleX(0); transform-origin: 0 50%; }
+.hint { display: none; position: absolute; font-size: 12px; font-weight: 500; color: var(--ink-3); letter-spacing: .04em; transition: opacity .3s ease; flex-direction: column; gap: 2px; }
+.hint svg { animation: nudge 1.6s var(--ease-in-out) infinite; }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+.dots { display: none; }
+
+/* the world: 360 x 640, scaled to fit. The table is a ground of cream; the camera (#cam) scales and rolls about the centre, the table (#table) moves under it */
+.world { position: absolute; inset: 0; clip-path: inset(-400px); }
+.world::before { content: ""; position: absolute; inset: -400px; background: linear-gradient(#FDF5E9 400px, #FBE6C8 calc(100% - 400px)); }
+.world > * { position: absolute; }
+.settle { inset: -400px; z-index: 30; background: #FDF5E9; opacity: 0; pointer-events: none; } /* the last frames fade this in: the hero ends on flat #FDF5E9 */
+.opener.static { height: auto; }
+.opener.static .stage { position: relative; }
+.opener.static > .stage:not(.clone) { display: none; }
+.opener.static .hint, .opener.static .rail { display: none; }
+.cam { left: 0; top: 0; width: 360px; height: 640px; transform-origin: 180px 320px; }
+.table { position: absolute; left: 180px; top: 320px; width: 0; height: 0; }
+.pos { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+
+/* paper sheets: portrait, taped, the shadow a separate child so it can be eased */
+.sheet { position: absolute; left: -150px; top: -200px; width: 300px; height: 400px; background: #FFFCF6; border: 1px solid #EBDDCB; border-radius: 6px; isolation: isolate; }
+.sheet.tall { top: -220px; height: 440px; }
+.sheet .sh { position: absolute; inset: -1px; border-radius: 6px; box-shadow: 0 22px 34px -16px rgba(26, 19, 16, .45); z-index: -1; pointer-events: none; }
+.tape { position: absolute; left: 50%; top: -9px; width: 72px; height: 20px; margin-left: -36px; background: rgba(250, 205, 140, .85); rotate: -3deg; z-index: 6; }
+.sheet > * { position: absolute; }
+.sheet > .sh, .sheet > .tape { position: absolute; }
+.t { font: 600 14px/1.35 var(--f-body); color: var(--ink); }
+:root:not([lang="en"]) .t, :root:not([lang="en"]) .stamp, :root:not([lang="en"]) .tagtxt { font-family: var(--f-script); line-height: 1.6; letter-spacing: 0; }
+.drw > svg, .drw > img { display: block; width: 100%; height: 100%; }
+
+/* beat 1: the tin on its shelf, the tape with her name, the day counter */
+.tin { position: absolute; width: var(--s); height: var(--s); }
+.tin img { position: absolute; display: block; max-width: none; }
+.tin .body { inset: 0; width: 100%; height: 100%; }
+.tin .nts { position: absolute; inset: 0; }
+.tin .nts img { top: -1%; width: 43%; transform-origin: 50% 90%; }
+.tin .lid { left: 0; top: 0; }
+.shelf1 { left: 0; top: 177px; width: 300px; height: 200px; }
+.maa { left: 108px; top: 196px; width: 84px; padding: 4px 0; text-align: center; background: rgba(250, 205, 140, .92); rotate: -4deg; font: 600 15px/1.2 var(--f-head); color: var(--ink); z-index: 4; box-shadow: 0 1px 2px rgba(26, 19, 16, .15); }
+:root:not([lang="en"]) .maa { font-family: var(--f-script); }
+.day { left: 214px; top: 18px; width: 72px; height: 84px; background: #fff; border: 1px solid #F3DFC4; border-radius: 14px; overflow: hidden; text-align: center; box-shadow: 0 8px 20px -12px rgba(26, 19, 16, .25); }
+.day b { display: block; height: 20px; background: var(--brand-500); color: #FFE8D4; font: 600 10px/20px var(--f-body); letter-spacing: .08em; }
+:root:not([lang="en"]) .day b { letter-spacing: 0; font-family: var(--f-script); }
+.day span { display: block; min-width: 3ch; contain: strict; width: 100%; height: 60px; font: 600 34px/60px var(--f-head); font-variant-numeric: tabular-nums; }
+
+/* beat 2: the fee sheet, and under it the blank ledger */
+.dgirl { left: 14px; top: 150px; width: 150px; height: 225px; }
+.dgirl img { width: 100%; height: 100%; display: block; }
+.dgirl .fee { position: absolute; left: 21.78%; top: 52.99%; width: 56.05%; height: 23.89%; display: grid; place-items: end center; padding-bottom: 6%; font: 600 15px var(--f-head); color: var(--ink); }
+.fan2 { width: 74px; height: auto; }
+.ledger { background: #FFFCF6; }
+.ledger .lh { left: 0; right: 0; top: 0; height: 56px; border-bottom: 3px solid var(--brand-500); padding: 18px 0 0 44px; }
+.ledger .rows { left: 0; right: 0; top: 56px; bottom: 0; background: repeating-linear-gradient(transparent 0 33px, #E8D9C3 33px 34px); }
+.ledger .mg { left: 36px; top: 0; bottom: 0; width: 2px; background: rgba(249, 115, 22, .45); }
+
+/* beat 3: the pot, the slips, the fund house desk */
+.pot3 { left: 20px; top: 0; width: 260px; height: 260px; }
+.pot3 img { width: 100%; height: 100%; display: block; }
+.slips { left: 58px; top: 10px; width: 180px; height: 130px; clip-path: inset(-400px -400px 0 -400px); z-index: 3; }
+.slip { position: absolute; width: 48px; height: 28px; background: #fff; border: 1px solid #E5D4B8; border-top: 4px solid var(--brand-300); border-radius: 3px; font: 600 12px/22px var(--f-head); text-align: center; color: var(--ink); box-shadow: 0 2px 4px rgba(26, 19, 16, .15); }
+.slip.hers { width: 60px; height: 38px; background: url(assets/dabba/dabba-note-flat.png) center/contain no-repeat; border: 0; box-shadow: none; outline: 0; font-size: 0; }
+.slip.hers::before { content: ""; position: absolute; inset: 3px 1px; border: 3px solid var(--brand-500); border-radius: 5px; }
+.ring { left: 150px; top: 96px; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid var(--brand-500); opacity: 0; z-index: 5; }
+.desk3 { left: 170px; top: 238px; width: 120px; height: 100px; }
+.house { left: 156px; top: 338px; width: 134px; }
+.potcap { left: 24px; top: 270px; width: 122px; padding: 6px 8px; background: #fff; border: 1px solid #EAD3B3; border-radius: 4px; rotate: -3deg; box-shadow: 0 6px 10px -6px rgba(26, 19, 16, .3); font: 600 13px/1.35 var(--f-body); text-align: center; z-index: 5; }
+.potcap::before { content: ""; position: absolute; left: 50%; top: -8px; width: 40px; height: 14px; margin-left: -20px; background: rgba(250, 205, 140, .85); rotate: 3deg; }
+:root:not([lang="en"]) .potcap { font-family: var(--f-script); line-height: 1.5; }
+
+/* beat 4: the phone on a sheet (the real app screen), the receipt, the unit tile, the price tag */
+.rigS { left: -20.5px; top: -46px; width: 360px; height: 640px; transform-origin: 0 0; scale: .55; pointer-events: none; }
+.rigS.thumb { left: -17.5px; top: -39.5px; scale: .5; }
+.rig { left: 0; top: 0; width: 360px; height: 640px; }
+.rig > * { position: absolute; }
+.dev-body { left: 59px; top: 135px; width: 222px; height: 412px; border-radius: 31px; background: #382E29; }
+.dev-scr { left: 70px; top: 146px; width: 200px; height: 390px; border-radius: 20px; overflow: hidden; background: #1A1310; }
+.pgs { position: absolute; inset: 0; }
+.pg { position: absolute; inset: 0; background: #fff; will-change: transform; }
+.pg + .pg { box-shadow: -10px 0 18px -8px rgba(26, 19, 16, .28); }
+.pg img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.pg img.top { top: 0; } .pg img.bot { bottom: 0; }
+.press { position: absolute; border-radius: 9px; background: #8A3208; mix-blend-mode: multiply; opacity: 0; }
+.tap { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px rgba(249, 115, 22, .25); opacity: 0; }
+.hand-img { max-width: none; }
+#hand-hold, #hand-thumb, #hand-thumb8 { left: -49.5px; top: 72.2px; width: 487.6px; height: 731.4px; }
+.recslot { left: 160px; top: 24px; width: 124px; height: 96px; overflow: hidden; }
+.receipt { position: absolute; left: 0; top: 0; width: 124px; height: 96px; background: #fff; border: 1px solid #E8D9C3; border-bottom: 0; padding: 12px 12px 0; }
+.receipt { border-radius: 3px 3px 0 0; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: radial-gradient(circle at 6px 8px, #FFFCF6 4px, transparent 4.5px) 0 0 / 12px 8px repeat-x; }
+.receipt b { display: block; font: 600 22px/1.2 var(--f-head); color: var(--ink); }
+.receipt span { display: block; margin-top: 6px; font: 400 13px/1.35 var(--f-body); color: var(--ink-2); }
+:root:not([lang="en"]) .receipt b, :root:not([lang="en"]) .receipt span { font-family: var(--f-script); }
+.tile { width: 112px; padding: 8px 10px; background: #F3E3C8; border: 1px solid #E2CBA6; border-radius: 4px; box-shadow: 1px 2px 0 rgba(26, 19, 16, .12); font: 600 14px/1.3 var(--f-body); color: var(--ink); text-align: center; }
+:root:not([lang="en"]) .tile { font-family: var(--f-script); }
+#tile4 { left: 164px; top: 132px; }
+.tag { position: absolute; padding: 12px 12px 10px 18px; background: #fff; border: 1px solid #E2CBA6; border-radius: 4px 14px 14px 4px; box-shadow: 0 6px 10px -6px rgba(26, 19, 16, .3); }
+.tag::before { content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #E2CBA6; }
+.tagtxt { font: 600 13px/1.35 var(--f-body); color: var(--ink); display: block; }
+.arrow { display: block; width: 16px; height: 30px; margin: 2px 0 0; }
+#tag4 { left: 164px; top: 186px; width: 118px; }
+
+/* beat 5: the rule book (the art), and the rule page that slides out of it, ticked row by row */
+.rbook { left: 8px; top: 150px; width: 210px; height: 210px; z-index: 2; }
+.rbook img { width: 100%; height: 100%; display: block; }
+.rtitle { position: absolute; left: 53%; top: 40%; width: 44%; transform: translate(-50%, -50%) rotate(-10deg); text-align: center; font: 600 17px/1.25 var(--f-head); color: #6B4527; }
+:root:not([lang="en"]) .rtitle { font-family: var(--f-script); font-size: 14px; line-height: 1.5; }
+.rpage { left: 112px; top: 26px; width: 170px; height: 244px; background: #fff; border: 1px solid #E8D9C3; border-radius: 4px; padding: 16px 14px; rotate: 2deg; box-shadow: 0 8px 14px -8px rgba(26, 19, 16, .3); z-index: 1; }
+.rpage .tk { display: flex; align-items: center; gap: 8px; height: 34px; }
+.tkb { position: relative; flex: none; width: 16px; height: 16px; border: 2px solid #CBB48F; border-radius: 3px; }
+.tkb svg { position: absolute; inset: -3px; width: 18px; height: 18px; }
+.tkbar { flex: none; height: 6px; border-radius: 3px; background: #E8D9C3; }
+
+/* beat 6: four desks on one big sheet */
+.kstrip { left: -380px; top: -210px; width: 760px; height: 420px; }
+.desk { position: absolute; top: 40px; width: 150px; text-align: center; }
+.desk .drw { height: 170px; }
+.desk .t { margin-top: 8px; font-size: 14px; }
+.stamp { position: absolute; padding: 6px 10px; border: 2.5px solid var(--brand-700); border-radius: 8px; color: var(--brand-700); background: rgba(255, 252, 246, .92); font: 600 14px/1.25 var(--f-head); letter-spacing: .06em; text-align: center; transform-origin: 50% 50%; }
+:root:not([lang="en"]) .stamp { letter-spacing: 0; }
+#stamp6 { left: 232px; top: 268px; width: 126px; }
+.rnote { z-index: 40; left: 0; top: 0; width: 84px; height: 56px; margin: -28px 0 0 -42px; background: url(assets/dabba/dabba-note-flat.png) center/contain no-repeat; filter: drop-shadow(0 8px 6px rgba(26, 19, 16, .25)); }
+
+/* beat 7: the register with her name, the card, the stamp */
+.register { background: #FFFCF6; }
+.register .spine { left: 0; top: 0; bottom: 0; width: 18px; background: #4A3328; border-radius: 6px 0 0 6px; }
+.register .rows { left: 18px; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(transparent 0 39px, #E8D9C3 39px 40px); background-position: 0 150px; }
+.register .mg { left: 30px; top: 0; bottom: 0; width: 2px; background: rgba(249, 115, 22, .45); }
+.idc { left: 56px; top: 22px; width: 170px; height: 108px; background: #fff; border: 1px solid #E2CBA6; border-radius: 10px; box-shadow: 0 8px 14px -8px rgba(26, 19, 16, .35); overflow: hidden; }
+.idc::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: var(--brand-500); }
+.idc.swapped { background: none; border: 0; box-shadow: none; overflow: visible; }
+.idc.swapped::before { display: none; }
+.idc.swapped img { position: absolute; left: -12%; top: -34%; width: 124%; height: auto; }
+.idc svg { position: absolute; left: 12px; top: 26px; width: 56px; height: 66px; }
+.idc i { position: absolute; left: 82px; height: 7px; border-radius: 4px; background: #E8D9C3; }
+.nm { left: 40px; top: 150px; width: 130px; height: 40px; font: 600 26px/40px var(--f-head); color: var(--ink); rotate: -1deg; white-space: nowrap; }
+:root:not([lang="en"]) .nm { font-family: var(--f-script); }
+.nm .cover7 { position: absolute; inset: 0; background: #FFFCF6; transform-origin: 100% 50%; }
+.nib { left: 40px; top: 160px; width: 3px; height: 22px; border-radius: 2px; background: var(--ink); opacity: 0; }
+#tile7 { left: 182px; top: 148px; width: 98px; }
+.kyc { left: 40px; top: 214px; width: 170px; padding: 7px 10px; background: #fff; border: 1px solid #E2CBA6; border-radius: 6px; display: flex; align-items: center; gap: 8px; font: 600 13px/1.3 var(--f-body); }
+:root:not([lang="en"]) .kyc { font-family: var(--f-script); }
+.kyc svg { flex: none; width: 18px; height: 18px; }
+.stamp.round { width: 128px; height: 128px; left: 150px; top: 250px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-width: 3px; padding: 8px; box-shadow: inset 0 0 0 4px rgba(255, 252, 246, .9), inset 0 0 0 5px var(--brand-700); }
+.stamp.round b { font: 600 20px/1.1 var(--f-head); letter-spacing: .04em; }
+.stamp.round small { margin-top: 3px; font: 500 12px/1.25 var(--f-body); letter-spacing: 0; }
+:root:not([lang="en"]) .stamp.round b, :root:not([lang="en"]) .stamp.round small { font-family: var(--f-script); letter-spacing: 0; }
+
+/* beat 8: the big price tag, the withdraw sheet, her own bank, paid */
+.bigtag { left: 40px; top: 120px; width: 220px; padding: 24px 22px 20px 34px; border-radius: 8px 28px 28px 8px; text-align: left; display: flex; align-items: center; gap: 14px; }
+.bigtag::before { left: 14px; width: 10px; height: 10px; margin-top: -5px; }
+.bigtag .tagtxt { font-size: 17px; line-height: 1.35; flex: 1; }
+.bigtag .arrow { width: 28px; height: 60px; flex: none; margin: 0; }
+.pbook { left: 150px; top: 14px; width: 134px; height: 110px; z-index: 3; }
+.pbook .drw { position: absolute; inset: 0; }
+.pbk { background: #5A4033; border-radius: 4px 8px 8px 4px; border-left: 6px solid #3A2A20; box-shadow: 0 8px 12px -8px rgba(26, 19, 16, .4); }
+.pbook .drw.swapped { background: none; border: 0; box-shadow: none; }
+.pbook .pl { position: absolute; left: 50%; top: 56%; width: max-content; max-width: 86%; transform: translateX(-50%); padding: 3px 9px; background: #FFFCF6; border-radius: 4px; text-align: center; font: 600 12px/1.3 var(--f-head); color: var(--ink); box-shadow: 0 1px 2px rgba(26, 19, 16, .25); }
+:root:not([lang="en"]) .pbook .pl { font-family: var(--f-script); font-size: 12px; line-height: 1.5; }
+.fslip { left: 168px; top: 132px; width: 104px; height: 104px; }
+.fslip .dgirl { left: 0; top: 0; width: 70px; height: 105px; }
+.fslip .dgirl .fee { font-size: 8px; }
+.paid { left: 172px; top: 192px; width: max-content; max-width: 110px; font-size: 12px; padding: 4px 6px; z-index: 7; text-align: center; }
+.ledgs { left: 16px; top: 372px; width: 268px; height: 52px; background: #fff; border: 1px solid #E8D9C3; border-radius: 4px; background-image: repeating-linear-gradient(transparent 0 17px, #E8D9C3 17px 18px); }
+#tile8 { left: 22px; top: 10px; width: 100px; padding: 4px 8px; font-size: 12px; position: absolute; }
+#strike { left: 18px; top: 24px; width: 108px; height: 2px; background: var(--ink); transform-origin: 0 50%; }
+.fine8 { left: 134px; top: 8px; width: 128px; font: 500 11px/1.35 var(--f-body); color: var(--ink-2); position: absolute; }
+:root:not([lang="en"]) .fine8 { font-family: var(--f-script); }
+.bit { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: var(--brand-500); opacity: 0; z-index: 8; }
+.bit:nth-child(3n) { background: var(--brand-300); border-radius: 50%; } .bit:nth-child(3n+1) { background: var(--brand-600); }
+
+.opener.static .cam { transition: none; }
+
+@media (min-width: 900px) {
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 72px; padding: 96px var(--gutter) 40px; }
+  .frame { position: relative; inset: auto; height: min(calc(100svh - 136px), 820px); aspect-ratio: 9 / 16; border-radius: 32px; box-shadow: 0 30px 60px -30px rgba(26, 19, 16, .35), 0 0 0 1px var(--brand-100); grid-column: 2; grid-row: 1; }
+  .side { display: flex; flex-direction: column; gap: 32px; grid-column: 1; grid-row: 1; min-height: 280px; justify-content: center; }
+  .copy, .copy.top, .copy.bottom, .cta { position: static; text-align: left; }
+  .copy .line, :root:not([lang="en"]) .copy .line { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.2; }
+  :root:not([lang="en"]) .copy .line { line-height: 1.35; }
+  .sfine { font-size: 18px; margin-top: 14px; }
+  .cta { align-items: flex-start; text-align: left; }
+  .hint { display: flex; left: var(--gutter); align-items: flex-start; bottom: 48px; }
+  .dots { display: flex; gap: 8px; position: absolute; left: var(--gutter); top: 50%; margin-top: 200px; }
+  .dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--brand-200); transform-origin: 0 50%; transition: background-color .3s ease, transform .4s var(--ease-out); }
+  .dots i.on { background: var(--brand-500); transform: scaleX(3.5); margin-right: 20px; }
+  .chap { display: block; position: absolute; left: var(--gutter); top: 50%; margin-top: 222px; font: 600 12px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  :root:not([lang="en"]) .chap { text-transform: none; letter-spacing: 0; font-family: var(--f-script); }
+  .rail { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint svg { animation: none; }
+  .rise .w > span { transform: none; opacity: 0; transition: opacity .4s ease; }
+  .rise.on0 .l0 .w > span, .rise.on1 .l1 .w > span { opacity: 1; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gSteel" x1="0" x2="1"><stop offset="0" stop-color="#B9B3AE"/><stop offset=".45" stop-color="#D5D0CB"/><stop offset="1" stop-color="#8F8883"/></linearGradient></defs></svg>
+
+<nav class="nav" aria-label="Rupyon">
+  <a class="logo" href="#top"><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
+  <div class="nav-right">
+    <div class="lang-pick"></div>
+    <a class="btn sm nav-cta" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="opener" id="opener" aria-label="Maa hai na">
+    <div class="stage">
+      <div class="frame" id="frame">
+        <div class="fit" id="fit" role="img" aria-label="Rupyon story">
+          <div class="world" id="world">
+            <div class="cam" id="cam"><div class="table" id="table">
+
+              <!-- 1 · the tin -->
+              <div class="pos" id="p-t1" data-b="1"><div class="sheet" id="t1"><i class="sh"></i><i class="tape"></i>
+                <div class="drw shelf1"><img src="assets/dabba/dabba-shelf.png" alt="" style="width:100%;height:100%"></div>
+                <div class="tin" id="tin1" style="--s:150px;left:75px;top:120px"><div class="nts" id="nts1"></div><img class="body" src="assets/dabba/dabba-tin-body.png" alt=""></div>
+                <img class="tin-lid" src="assets/dabba/dabba-tin-lid-steel.png" alt="" style="position:absolute;left:176px;top:196px;width:112px;rotate:-24deg;z-index:2">
+                <div class="maa" data-w="maa">Maa</div>
+                <div class="day" id="day"><b data-w="day">DAY</b><span id="day-n">1</span></div>
+              </div></div>
+
+              <!-- 2 · the fee, and the blank ledger under it -->
+              <div class="pos" id="p-l2" data-b="2"><div class="sheet ledger" id="l2"><i class="sh"></i><i class="tape"></i>
+                <div class="mg"></div><div class="rows"></div><div class="lh t" style="font-size:18px"><span data-w="whose">Whose? When?</span></div>
+              </div></div>
+              <div class="pos" id="p-t2" data-b="2f"><div class="sheet" id="t2"><i class="sh" id="t2sh"></i><i class="tape"></i>
+                <div class="dgirl" id="dg"><img src="assets/dabba/dabba-daughter-slip.png" alt=""><span class="fee">₹1,500</span></div>
+                <div class="tin" id="tin2" style="--s:110px;left:176px;top:90px"><div class="nts" id="nts2"></div><img class="body" src="assets/dabba/dabba-tin-body.png" alt=""><img class="lid" id="lid2" src="assets/dabba/dabba-tin-lid-steel.png" alt="" style="left:-18%;top:-26%;width:136%;height:auto;transform-origin:50% 70%"></div>
+                <img class="fan2" src="assets/dabba/dabba-note-flat.png" alt="" style="left:160px;top:236px;rotate:-12deg"><img class="fan2" src="assets/dabba/dabba-note-flat.png" alt="" style="left:190px;top:256px;rotate:2deg"><img class="fan2" src="assets/dabba/dabba-note-flat.png" alt="" style="left:178px;top:284px;rotate:12deg">
+              </div></div>
+
+              <!-- 3 · one pot -->
+              <div class="pos" id="p-t3" data-b="3 4"><div class="sheet" id="t3"><i class="sh"></i><i class="tape"></i>
+                <div class="pot3"><img src="assets/story/story-steel-pot.webp" alt=""></div>
+                <div class="slips" id="slips"><div class="slip s1" data-r="-8" style="left:8px;top:88px">₹100</div><div class="slip s2" data-r="7" style="left:112px;top:84px">₹100</div><div class="slip s3" data-r="-3" style="left:58px;top:94px">₹100</div><div class="slip hers" id="hers" data-r="-2" style="left:60px;top:62px">.</div></div>
+                                <i class="ring" id="ring"></i>
+                <div class="potcap" id="potcap"><span data-w="pot">[Fund name], Liquid fund</span></div>
+                <div class="drw desk3" id="desk3" data-art="story-fund-desk.webp"><svg viewBox="0 0 150 125" aria-hidden="true">
+                  <rect x="12" y="92" width="126" height="9" rx="3" fill="#B07A4A"/><rect x="20" y="101" width="8" height="22" fill="#8C5E36"/><rect x="122" y="101" width="8" height="22" fill="#8C5E36"/><rect x="62" y="101" width="34" height="14" rx="2" fill="#9C6A3C"/>
+                  <circle cx="62" cy="40" r="14" fill="#C98B5E"/><path d="M34 92C34 58 90 58 90 92Z" fill="#F2E4CC"/><rect x="70" y="64" width="24" height="30" rx="2" fill="#fff" stroke="#D8C5A6"/><path d="M75 72h14M75 78h14M75 84h9" stroke="#CBB48F" stroke-width="2" stroke-linecap="round"/>
+                  <ellipse cx="118" cy="82" rx="14" ry="3.5" fill="#6F6963"/><path d="M104 82c0 10 6 11 14 11s14-1 14-11Z" fill="url(#gSteel)"/></svg></div>
+                <p class="t house" id="house" style="text-align:center;font-size:13px"><span data-w="house">Fund house runs the pot.</span></p>
+              </div></div>
+
+              <!-- 4 · units -->
+              <div class="pos" id="p-t4" data-b="4"><div class="sheet tall" id="t4"><i class="sh"></i><i class="tape"></i>
+                <div class="rigS"><div class="rig" id="rig4">
+                  <div class="dev-body"></div>
+                  <div class="dev-scr"><div class="pgs"><div class="pg"><img class="top" src="assets/screens/sip-setup-fit.jpg" alt=""><i class="press" id="press4" style="left:3.1%;right:3.1%;top:91.6%;height:6.4%"></i><i class="tap" id="tap4" style="left:50%;top:95%"></i></div></div></div>
+                  <img class="hand-img" id="hand-hold" src="assets/dabba/hand-phone-hold-woman-v2-screen.png" alt="">
+                  <img class="hand-img" id="hand-thumb" src="assets/dabba/hand-phone-thumb-woman-v2-screen.png" alt="" style="opacity:0">
+                </div></div>
+                <div class="recslot"><div class="receipt" id="receipt"><b data-w="receipt">₹100 in</b><span data-w="from">From your UPI</span></div></div>
+                <div class="tile" id="tile4"><span data-w="units">Your units</span></div>
+                <div class="tag" id="tag4"><span class="tagtxt" data-w="price">Price changes each day</span><svg class="arrow" viewBox="0 0 16 30" aria-hidden="true"><path d="M8 2v26M3 7l5-5 5 5M3 23l5 5 5-5" fill="none" stroke="#1A1310" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              </div></div>
+
+              <!-- 5 · rule book -->
+              <div class="pos" id="p-t5" data-b="5"><div class="sheet" id="t5"><i class="sh"></i><i class="tape"></i>
+                <div class="rpage" id="rpage"></div>
+                <div class="rbook" id="rbook"><img src="assets/story/story-rule-book.webp" alt=""><span class="rtitle" data-w="rules">Rules set by SEBI</span></div>
+              </div></div>
+
+              <!-- 6 · four desks -->
+              <div class="pos" id="p-k" data-b="6"><div class="sheet kstrip" id="k"><i class="sh"></i><i class="tape"></i>
+                <div class="desk" style="left:20px"><div class="drw" data-art="story-fund-desk.webp"><svg viewBox="0 0 150 170" aria-hidden="true">
+                  <rect x="12" y="120" width="126" height="10" rx="3" fill="#B07A4A"/><rect x="20" y="130" width="8" height="34" fill="#8C5E36"/><rect x="122" y="130" width="8" height="34" fill="#8C5E36"/><rect x="62" y="130" width="34" height="18" rx="2" fill="#9C6A3C"/>
+                  <circle cx="56" cy="60" r="16" fill="#C98B5E"/><path d="M26 120C26 80 86 80 86 120Z" fill="#F2E4CC"/><rect x="66" y="88" width="26" height="32" rx="2" fill="#fff" stroke="#D8C5A6"/><path d="M71 97h16M71 104h16M71 111h10" stroke="#CBB48F" stroke-width="2" stroke-linecap="round"/>
+                  <ellipse cx="114" cy="96" rx="19" ry="5" fill="#6F6963"/><path d="M95 96c0 14 8 16 19 16s19-2 19-16Z" fill="url(#gSteel)"/><ellipse cx="114" cy="96" rx="19" ry="5" fill="none" stroke="#D5D0CB" stroke-width="2"/></svg></div><p class="t"><span data-w="runs">Runs the pot</span></p></div>
+                <div class="desk" style="left:210px"><div class="drw" data-art="story-locker-keeper.webp"><svg viewBox="0 0 150 170" aria-hidden="true">
+                  <rect x="16" y="14" width="64" height="150" rx="6" fill="url(#gSteel)"/><rect x="22" y="20" width="52" height="138" rx="3" fill="none" stroke="#8F8883" stroke-width="2"/><rect x="30" y="24" width="36" height="5" rx="2.5" fill="#4B4642"/><path d="M30 44h36M30 50h36M30 56h36" stroke="#8F8883" stroke-width="2" stroke-linecap="round"/><circle cx="62" cy="96" r="5" fill="#585350"/>
+                  <circle cx="114" cy="74" r="14" fill="#C98B5E"/><path d="M88 164C88 112 140 112 140 164Z" fill="#F2E4CC"/><circle cx="122" cy="124" r="7" fill="none" stroke="#C2410C" stroke-width="3"/><rect x="120" y="130" width="4" height="12" fill="#C2410C"/></svg></div><p class="t"><span data-w="holds">Holds the money</span></p></div>
+                <div class="desk" style="left:400px"><div class="drw"><svg viewBox="0 0 150 170" aria-hidden="true">
+                  <rect x="12" y="120" width="126" height="10" rx="3" fill="none" stroke="#CBB48F" stroke-width="2" stroke-dasharray="5 4"/><path d="M20 130v34M130 130v34" stroke="#CBB48F" stroke-width="2" stroke-dasharray="5 4"/>
+                  </svg><img src="assets/story/story-register.webp" alt="" style="position:absolute;left:20px;top:44px;width:110px"></div></div>
+                <div class="desk" id="deskR" style="left:590px"><div class="drw" data-art="story-empty-desk.webp"><svg viewBox="0 0 150 170" aria-hidden="true">
+                  <rect x="12" y="110" width="126" height="10" rx="3" fill="#B07A4A"/><rect x="20" y="120" width="8" height="44" fill="#8C5E36"/><rect x="122" y="120" width="8" height="44" fill="#8C5E36"/>
+                  <path d="M44 120h62l8 14H36Z" fill="#6B4527"/><rect x="36" y="134" width="78" height="16" rx="2" fill="#9C6A3C"/><rect x="62" y="141" width="26" height="3" rx="1.5" fill="#6B4527"/>
+                  <rect x="46" y="94" width="30" height="16" rx="3" fill="#382E29"/><rect x="86" y="98" width="24" height="12" rx="2" fill="#FFFCF6" stroke="#F97316"/></svg></div><p class="t"><span data-w="rupyon">Rupyon: passes her order</span></p>
+                  <div class="stamp" id="stamp6" style="left:12px;top:236px"><span data-w="zero">₹0 held by Rupyon</span></div></div>
+              </div></div>
+
+              <!-- 7 · her name -->
+              <div class="pos" id="p-t7" data-b="7"><div class="sheet register" id="t7"><i class="sh"></i><i class="tape"></i>
+                <div class="spine"></div><div class="rows"></div><div class="mg"></div>
+                <div class="idc" id="idc" data-art="story-id-card.webp"><svg viewBox="0 0 56 66" aria-hidden="true"><rect width="56" height="66" rx="6" fill="#FBE6C8"/><circle cx="28" cy="28" r="12" fill="#D9A074"/><path d="M15 26C15 8 41 8 41 26C37 18 19 18 15 26Z" fill="#3A2A20"/><circle cx="28" cy="12" r="5" fill="#3A2A20"/><path d="M8 66C8 46 48 46 48 66Z" fill="#F2E4CC"/><path d="M8 66C8 54 20 52 20 52L24 66Z" fill="#F97316"/></svg><i style="top:28px;width:70px"></i><i style="top:44px;width:56px"></i><i style="top:60px;width:64px"></i><i style="top:76px;width:44px"></i></div>
+                <div class="nm" id="nm"><span data-w="maa">Maa</span><i class="cover7" id="cover7"></i></div><i class="nib" id="nib"></i>
+                <div class="tile" id="tile7"><span data-w="units">Your units</span></div>
+                <div class="kyc" id="kyc"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#F97316"/><path d="M5 9.4l2.6 2.6L13 6.6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-w="kyc">KYC done once</span></div>
+                <div class="stamp round" id="stamp7"><b data-w="recorded">Recorded</b><small data-w="registrar">with the registrar</small></div>
+              </div></div>
+
+              <!-- 8 · the price moves, then the way out -->
+              <div class="pos" id="p-t8a" data-b="8a"><div class="sheet" id="t8a"><i class="sh"></i><i class="tape"></i>
+                <div class="tag bigtag" id="bigtag"><span class="tagtxt" data-w="move">Value can go up or down</span><svg class="arrow" id="arrow8" viewBox="0 0 16 30" aria-hidden="true"><path d="M8 2v26M3 7l5-5 5 5M3 23l5 5 5-5" fill="none" stroke="#1A1310" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              </div></div>
+              <div class="pos" id="p-t8b" data-b="8"><div class="sheet tall" id="t8b"><i class="sh"></i><i class="tape"></i>
+                <div class="rigS thumb"><div class="rig" id="rig8">
+                  <div class="dev-body"></div>
+                  <div class="dev-scr"><div class="pgs">
+                    <div class="pg" id="pg-red"><img class="bot" src="assets/screens/redeem.jpg" alt=""><i class="press" id="press8" style="left:3.1%;right:3.1%;top:92.1%;height:5.9%"></i><i class="tap" id="tap8" style="left:62%;top:91%"></i></div>
+                    <div class="pg" id="pg-done"><img class="bot" src="assets/screens/redeem-done.jpg" alt=""></div>
+                  </div></div>
+                  <img class="hand-img" id="hand-thumb8" src="assets/dabba/hand-phone-thumb-woman-v2-screen.png" alt="">
+                </div></div>
+                <div class="pbook" id="pbook"><div class="drw pbk" data-art="story-passbook.webp"></div><span class="pl" data-w="bank">Her own bank</span></div>
+                <div class="fslip"><div class="dgirl"><img src="assets/dabba/dabba-daughter-slip.png" alt=""><span class="fee">₹1,500</span></div></div>
+                <div class="stamp paid" id="paid8"><span data-w="paid">Paid</span></div>
+                <div class="ledgs"><div class="tile" id="tile8"><span data-w="units">Your units</span></div><i id="strike" style="position:absolute"></i><p class="fine8" id="fine8"></p></div>
+                <div id="bits"></div>
+              </div></div>
+
+            </div></div><!-- /table, /cam -->
+
+            <div class="rnote" id="note" aria-hidden="true"></div>
+            <div class="settle" id="settle"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="copy bottom" id="copy"><p class="line rise" id="line"></p><p class="sfine" id="fine"></p></div>
+        <div class="cta" id="cta"><a class="btn" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a><p class="risk" data-t="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p></div>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="chap" id="chap" aria-hidden="true"></p>
+      <div class="hint" id="hint" aria-hidden="true"><span data-sw="scroll">Scroll</span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="rail" aria-hidden="true"><span id="rail"></span></div>
+    </div>
+  </section>
+
+  <!-- sections:begin (identical in site.html, kiwi.html, moodboard.html and goals.html; styled by sections.css, driven by sections.js) -->
+  <section class="sec" id="moments" aria-labelledby="moments-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="mLabel">Maa hai na</span><h2 id="moments-h" data-t="mTitle">Money ready when it’s needed.</h2><p class="sub" data-t="mSub">Money she put aside days and months ago, there when the family needs it.</p></div>
+      <div class="moments" id="moment-list" tabindex="0" role="region" aria-label="Moments"></div>
+      <div class="mdots" id="mdots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="rhythm" aria-labelledby="rhythm-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="rLabel">Your rhythm</span><h2 id="rhythm-h" data-t="rTitle">Save the way you earn.</h2><p class="sub" data-t="rSub">Daily, weekly or monthly, from ₹100. See what it adds up to.</p><p class="sub" data-t="rNote">Set it once with your UPI PIN. UPI AutoPay does the rest.</p></div>
+      <div class="calc" id="calc">
+        <div class="calc-in">
+          <div class="field"><span class="flabel" id="c-how" data-t="cHow">How often</span>
+            <div class="seg" role="group" aria-labelledby="c-how">
+              <button type="button" data-f="daily" aria-pressed="true" data-t="daily">Daily</button><button type="button" data-f="weekly" aria-pressed="false" data-t="weekly">Weekly</button><button type="button" data-f="monthly" aria-pressed="false" data-t="monthly">Monthly</button>
+            </div></div>
+          <div class="field"><label class="flabel" for="c-amt"><span data-t="cAmt">Amount each time</span><b id="c-amt-v">₹100</b></label><input type="range" id="c-amt" min="100" max="1000" step="50" value="100"></div>
+          <div class="field"><label class="flabel" for="c-dur"><span data-t="cDur">For how long</span><b id="c-dur-v">1 year</b></label><input type="range" id="c-dur" min="1" max="60" step="1" value="12"></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <span class="olabel" data-t="cOut">You’ll have put aside</span>
+          <b class="total" id="c-total">₹36,500</b>
+          <span class="osub" id="c-sub">365 payments of ₹100</span>
+          <p class="fine" data-t="cFine">This counts only what you put in. The value of mutual funds can go up or down.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="yours" aria-labelledby="yours-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="yLabel">Your money stays yours</span><h2 id="yours-h" data-t="yTitle">How are your funds protected?</h2></div>
+      <div class="prot" id="prot">
+        <div class="prot-track" id="prot-track" role="region" aria-labelledby="yours-h" tabindex="0">
+          <article class="pcard" style="--k:0"><div class="pcard-t"><h3 data-t="p1">SEBI regulated</h3><p data-t="p1b">Every fund on Rupyon follows the rules SEBI sets for mutual funds in India.</p></div><div class="pcard-i crop" style="--t:88px;--r:-1px;--w:111px;--h:131px" aria-hidden="true"><img src="assets/protect/protect-sebi.png" alt="" width="600" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">1</span></article>
+          <article class="pcard" style="--k:1"><div class="pcard-t"><h3 data-t="p2">We never hold your money</h3><p data-t="p2b">A separate SEBI-registered custodian holds it. Not Rupyon, not the fund house.</p></div><div class="pcard-i flip" style="--t:121px;--r:-20px;--w:114px;--h:114px" aria-hidden="true"><img src="assets/protect/protect-vault.png" alt="" width="400" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">2</span></article>
+          <article class="pcard" style="--k:2"><div class="pcard-t"><h3 data-t="p3">The units are in your name</h3><p data-t="p3b">Linked to your PAN and recorded with the registrar, not with us.</p></div><div class="pcard-i" style="--t:118px;--r:-6px;--w:122px;--h:122px" aria-hidden="true"><img src="assets/protect/protect-certificate.png" alt="" width="400" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">3</span></article>
+          <article class="pcard" style="--k:3"><div class="pcard-t"><h3 data-t="p4">Take out your money whenever you want</h3><p data-t="p4b">No lock-in. Pause, reduce or stop whenever you want.</p></div><div class="pcard-i" style="--t:115px;--r:-7px;--w:113px;--h:113px" aria-hidden="true"><img src="assets/protect/protect-padlock.png" alt="" width="400" height="400" loading="lazy" decoding="async"></div><span class="pcard-n" aria-hidden="true">4</span></article>
+        </div>
+        <div class="prot-dots" role="group" aria-labelledby="yours-h"><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 1</span></button><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 2</span></button><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 3</span></button><button type="button"><b class="pb"><i></i></b><span class="sr"><span data-t="pCard">Card</span> 4</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="language" aria-labelledby="lang-h">
+    <div class="sec-in">
+      <div class="sec-head"><span class="label" data-t="lLabel">Your language</span><h2 id="lang-h" data-t="lTitle">In your own language.</h2><p class="sub" data-t="lSub">Hard words turn simple, in eight languages.</p></div>
+      <div class="langs">
+        <span class="lang" lang="hi">हिन्दी</span><span class="lang" lang="mr">मराठी</span><span class="lang" lang="bn">বাংলা</span><span class="lang" lang="gu">ગુજરાતી</span>
+        <span class="lang" lang="ta">தமிழ்</span><span class="lang" lang="te">తెలుగు</span><span class="lang" lang="kn">ಕನ್ನಡ</span><span class="lang" lang="en">English</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec start" id="start" aria-labelledby="start-h">
+    <div class="sec-in">
+      <h2 id="start-h" data-t="sTitle">Start with ₹100.</h2>
+      <p class="sub" data-t="sSub">Set it once, and it saves on its own.</p>
+      <div class="start-row"><a class="btn" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a></div>
+      <p class="risk" data-t="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a class="logo" href="#top"><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
+  <p><span data-t="support">Support 24/7</span> · <span data-t="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</span></p>
+</footer>
+<!-- sections:end -->
+
+<script src="lang.js"></script>
+<script src="words/en.js"></script>
+<script src="words/hi.js"></script>
+<script src="words/mr.js"></script>
+<script src="words/gu.js"></script>
+<script src="words/ta.js"></script>
+<script src="words/te.js"></script>
+<script src="words/kn.js"></script>
+<script src="words/bn.js"></script>
+<script src="variant.js"></script>
+<script src="sections.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const DESK = matchMedia("(min-width: 900px)");
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+/* ---------- words: this page's are in words/<language>.js, "story" (the section words, the stats and the shared ones are "sections" and "stats") ---------- */
+const S = () => RupyonLang.words(lang).story;
+let lang = RupyonLang.code;
+
+/* the nine beats. w is each beat's share of the scroll (1 is about 50svh, 840svh in all). la / lb: where in the beat its first / second sentence rises;
+   REST: the still frame the beat holds on (jump(), the static stack and the review links use it); SUB: further resting frames inside a beat, #beat-N-K */
+const BEATS = [
+  { w: 1.5, pos: "bottom", la: 0 },
+  { w: 1.5, pos: "top", la: .10, lb: .58 },
+  { w: 2.2, pos: "top", la: .30, lb: .74 },
+  { w: 2.0, pos: "top", la: .26, lb: .64 },
+  { w: 1.7, pos: "top", la: .34 },
+  { w: 2.0, pos: "top", la: .22, lb: .66 },
+  { w: 2.2, pos: "top", la: .30 },
+  { w: 2.2, pos: "top", la: .26, lb: .60, fine: .60 },
+  { w: 1.5, pos: "top", la: 0, lb: .55, cta: .2 },
+];
+const REST = [.85, .88, .94, .93, .90, .94, .95, .96, 1];
+const SUB = { 2: [.52], 3: [.30, .74], 4: [.62], 6: [.30, .60] };
+const SUM = BEATS.reduce((a, b) => a + b.w, 0);
+const EDGE = BEATS.reduce((acc, b) => (acc.push(acc[acc.length - 1] + b.w), acc), [0]);
+const at = (i, f) => EDGE[i] + BEATS[i].w * f;
+const span = (i, a, b) => BEATS[i].w * (b - a);
+$("opener").style.height = SUM * 50 + "svh";
+
+/* ---------- the scene's fixed parts ---------- */
+const ART = "assets/dabba/";
+/* nine rolled notes stand in the tin, tops above the rim, one for every ten days */
+const NOTE_L = [8, 17, 26, 35, 44, 53, 60, 12, 40], NOTE_R = [-14, -9, -4, 0, 4, 8, 13, -2, 6], NOTE_T = [2, -1, 1, -2, 0, -1, 2, -3, -4];
+$("nts1").innerHTML = NOTE_L.map((l, i) => `<img src="${ART}dabba-note-rolled.png" alt="" style="left:${l}%;top:${NOTE_T[i]}%;rotate:${NOTE_R[i]}deg">`).join("");
+$("nts2").innerHTML = [10, 28, 46].map((l, i) => `<img src="${ART}dabba-note-rolled.png" alt="" style="left:${l}%;rotate:${[-8, 0, 8][i]}deg">`).join("");
+const TICKW = [62, 48, 70, 40, 58, 52];
+$("rpage").innerHTML = TICKW.map(w => `<div class="tk"><span class="tkb"><svg class="tick" viewBox="0 0 17 17"><path d="M3.5 8.8l3.2 3.2 6.8-7" stroke="#F97316" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i class="tkbar" style="width:${w}px"></i></div>`).join("");
+$("bits").innerHTML = Array.from({ length: 6 }, () => "<i class=\"bit\"></i>").join("");
+/* art drawn here (SVG, CSS) steps aside for the real file as soon as it is in assets/story/ (rupyon-story-art-prompts.md names each) */
+function swapArt() {
+  document.querySelectorAll("[data-art]").forEach(slot => { const im = new Image(); im.alt = ""; im.onload = () => { slot.replaceChildren(im); slot.classList.add("swapped"); }; im.src = "assets/story/" + slot.dataset.art; });
+}
+
+/* the 360 x 640 world, scaled to fit its frame */
+const frame = $("frame"), fit = $("fit");
+function fitScene() { const s = Math.min(frame.clientWidth / 360, frame.clientHeight / 640); fit.style.transform = `scale(${s}) translate(-50%, -50%)`; }
+new ResizeObserver(fitScene).observe(frame);
+
+/* ---------- the table: sheets at table coordinates, a camera that glides over them ---------- */
+/* sheet centres and resting tilts */
+const POS = { "p-t1": [0, 0, -1.2], "p-l2": [6, 548, -.6], "p-t2": [12, 540, 1.4], "p-t3": [-10, 940, -1], "p-t4": [6, 1250, .8], "p-t5": [-6, 1740, -1.1], "p-k": [0, 2260, .4], "p-t7": [2, 2780, -.8], "p-t8a": [-4, 3260, 1], "p-t8b": [0, 3260, -.8] };
+for (const id in POS) gsap.set("#" + id, { x: POS[id][0], y: POS[id][1], rotation: POS[id][2] });
+/* camera stops: where the lens looks (table x, y), the sheet's tilt there, and whether the line sits at the bottom (beats 1 and 9) */
+const P = [
+  { x: 0, y: 0, t: -1.2, b: 1 }, { x: 12, y: 540, t: 1.4 }, { x: -10, y: 940, t: -1 }, { x: 6, y: 1160, t: .8 }, { x: -6, y: 1740, t: -1.1 },
+  { x: -190, y: 2260, t: .4 }, { x: -95, y: 2260, t: .4 }, { x: 190, y: 2260, t: .4 }, { x: 2, y: 2780, t: -.8 }, { x: -2, y: 3260, t: .8 }, { x: -2, y: 3260, t: .8, b: 1 },
+];
+const dyOf = p => DESK.matches ? 0 : p.b ? -24 : lang === "en" ? 34 : 60; // on a phone the line sits over the top (or the bottom) of the world: the sheet steps clear of it
+const cam = "#cam", table = "#table";
+const io = "power3.inOut", out = "power3.out";
+const tl = gsap.timeline({ paused: true, defaults: { ease: out } });
+gsap.set(cam, { rotation: -.85 * P[0].t });
+gsap.set(table, { x: -P[0].x, y: () => -P[0].y + dyOf(P[0]) });
+const seen = new Set();
+/* F: a tween that starts at beat i, share a and ends at b. Its "from" is also set once at build time, so the first frame is right and scrubbing back restores it */
+function F(target, from, to, i, a, b, ease = out, extra = {}) {
+  if (!seen.has(target)) { seen.add(target); gsap.set(target, from); }
+  return tl.fromTo(target, from, { ...to, ease, duration: span(i, a, b), immediateRender: false, ...extra }, at(i, a));
+}
+/* glide: the lens moves from stop s to stop e: the table slides under it, the lens lifts toward you and settles, rolls a touch with the move */
+function glide(i, a, b, s, e, lift = .91) {
+  const S0 = P[s], E0 = P[e], t = at(i, a), d = span(i, a, b), sg = Math.sign(E0.x - S0.x) || 1, mid = -.85 * (S0.t + E0.t) / 2 + 1.4 * sg;
+  tl.fromTo(table, { x: -S0.x, y: () => -S0.y + dyOf(S0) }, { x: -E0.x, y: () => -E0.y + dyOf(E0), ease: io, duration: d, immediateRender: false }, t)
+    .fromTo(cam, { scale: 1 }, { scale: lift, ease: "sine.out", duration: d / 2, immediateRender: false }, t)
+    .fromTo(cam, { scale: lift }, { scale: 1, ease: "sine.in", duration: d / 2, immediateRender: false }, t + d / 2)
+    .fromTo(cam, { rotation: -.85 * S0.t }, { rotation: mid, ease: "sine.out", duration: d / 2, immediateRender: false }, t)
+    .fromTo(cam, { rotation: mid }, { rotation: -.85 * E0.t, ease: "sine.in", duration: d / 2, immediateRender: false }, t + d / 2);
+}
+const count = { n: 1 };
+
+/* 1 · the tin: nine notes fall in, one for every ten days, the counter runs to 90 */
+const N1 = [...$("nts1").children];
+N1.forEach((n, k) => { const a = .06 + k * .08;
+  F(n, { y: -70, opacity: 0 }, { y: 0, opacity: 1 }, 0, a, a + .09, "power2.in");
+  tl.to("#tin1", { y: 2, ease: "sine.inOut", duration: span(0, 0, .015) }, at(0, a + .08)).to("#tin1", { y: 0, ease: "sine.inOut", duration: span(0, 0, .015) }, at(0, a + .095)); });
+tl.to(count, { n: 90, ease: "power1.in", duration: span(0, .06, .8) }, at(0, .06));
+const paintDay = () => { $("day-n").textContent = Math.round(count.n); }; // read from the scroll's own update too: a jump past the tween does not fire its callback
+
+/* 2 · the fee, and the tin has no record: the sheet lifts off to show a blank ledger */
+glide(1, 0, .30, 0, 1);
+F("#dg", { x: -12, opacity: 0 }, { x: 0, opacity: 1 }, 1, .30, .40);
+F("#lid2", { y: 0, rotation: 0 }, { y: -22, rotation: -18 }, 1, .38, .46, "power2.out");
+$("t2").querySelectorAll(".fan2").forEach((n, k) => F(n, { y: -16, opacity: 0 }, { y: 0, opacity: 1 }, 1, .44 + k * .02, .52 + k * .02));
+F("#t2", { scale: 1 }, { scale: 1.05 }, 1, .58, .64, "sine.out");
+F("#t2sh", { opacity: 1, y: 0 }, { opacity: .4, y: 14 }, 1, .58, .64, "sine.out");
+tl.to("#t2", { x: -150, y: -60, rotation: -10, opacity: 0, ease: "power2.in", duration: span(1, .64, .78) }, at(1, .64));
+F("#l2", { x: 6, rotation: -.6 }, { x: 0, rotation: -.1 }, 1, .70, .82);
+
+/* 3 · one pot: slips from the table's edges, hers last; the pot is a mutual fund */
+glide(2, 0, .30, 1, 2);
+const SLIPS = [["#slips .s1", -190, 72, -26, .30], ["#slips .s2", 190, 60, 24, .42], ["#slips .s3", -150, 90, -18, .54]];
+SLIPS.forEach(([sel, x, y, r, a]) => { const el = document.querySelector(sel);
+  F(el, { x, y, rotation: r, opacity: 0 }, { x: 0, y: 0, rotation: +el.dataset.r, opacity: 1 }, 2, a, a + .12); });
+F("#hers", { y: -120, rotation: 8, opacity: 0 }, { y: 0, rotation: -2, opacity: 1 }, 2, .62, .74);
+F("#ring", { scale: .6, opacity: .5 }, { scale: 1.5, opacity: 0 }, 2, .70, .78);
+F("#desk3", { x: 120, rotation: 6, opacity: 0 }, { x: 0, rotation: -1, opacity: 1 }, 2, .76, .90);
+F("#house", { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 2, .84, .92);
+F("#potcap", { x: 24, rotation: -10, opacity: 0 }, { x: 0, rotation: -3, opacity: 1 }, 2, .80, .92);
+
+/* 4 · her ₹100 buys units: the real app screen, a receipt, a slice of the pot as a tile on a sheet, a price tag */
+glide(3, 0, .22, 2, 3, .96);
+F("#t4", { y: 420, rotation: 5, opacity: 0 }, { y: 0, rotation: 0, opacity: 1 }, 3, .02, .30);
+F("#rig4", { y: 120, opacity: 0 }, { y: 0, opacity: 1 }, 3, .22, .40);
+F("#hand-hold", { opacity: 1 }, { opacity: 0 }, 3, .42, .43, "none");
+F("#hand-thumb", { opacity: 0 }, { opacity: 1 }, 3, .42, .43, "none");
+tl.fromTo("#tap4", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, ease: out, duration: span(3, 0, .05), immediateRender: false }, at(3, .42)).to("#tap4", { opacity: 0, scale: 1.6, ease: out, duration: span(3, 0, .08) }, at(3, .48))
+  .fromTo("#press4", { opacity: 0 }, { opacity: .55, ease: "power1.out", duration: span(3, 0, .04), immediateRender: false }, at(3, .43)).to("#press4", { opacity: 0, ease: "power1.in", duration: span(3, 0, .04) }, at(3, .50));
+F("#receipt", { yPercent: -100 }, { yPercent: 0 }, 3, .48, .62, "power1.out");
+F("#tile4", { x: 30, rotation: 18, scale: .8, opacity: 0 }, { x: 0, rotation: -2, scale: 1, opacity: 1 }, 3, .56, .78, "power2.out");
+tl.fromTo("#tile4", { y: -170 }, { y: 0, ease: "power2.in", duration: span(3, .56, .78), immediateRender: false }, at(3, .56));
+F("#tag4", { y: 12, rotation: -10, opacity: 0 }, { y: 0, rotation: -3, opacity: 1 }, 3, .76, .88);
+gsap.set("#tile4", { y: -170 });
+
+/* 5 · the same rulebook for ₹100 as for ₹1 crore: the note is carried to the book and set down on it, a rule page slides out, ticked row by row */
+glide(4, 0, .34, 3, 4, .90);
+F("#note", { x: 236, y: () => -60, rotation: -12, scale: 1.12, opacity: 0 }, { x: 236, y: () => 150 + dyOf({}), rotation: 6, opacity: 1 }, 4, .06, .34);
+tl.fromTo("#note", { scale: 1.12, x: 236, rotation: 6 }, { scale: 1, x: 204, y: () => 376 + dyOf({}), rotation: -3, ease: out, duration: span(4, .34, .46), immediateRender: false }, at(4, .34));
+F("#rpage", { y: 150, x: -40, opacity: 0 }, { y: 0, x: 0, opacity: 1 }, 4, .40, .60, "power3.out");
+$("rpage").querySelectorAll(".tick").forEach((tk, k) => F(tk, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1 }, 4, .52 + k * .05, .60 + k * .05, "power2.out"));
+
+/* 6 · four desks: who runs the pot, who holds the money, and Rupyon's, which holds none */
+glide(5, 0, .20, 4, 5);
+tl.fromTo("#note", { y: () => 376 + dyOf({}), x: 204, scale: 1, rotation: -3 }, { y: () => 150 + dyOf({}), x: 150, scale: 1.12, rotation: 8, ease: "power2.inOut", duration: span(5, 0, .08), immediateRender: false }, at(5, 0))
+  .fromTo("#note", { x: 150, y: () => 150 + dyOf({}), scale: 1.12 }, { x: 124, y: () => 224 + dyOf({}), scale: 1, rotation: -4, ease: out, duration: span(5, .08, .20), immediateRender: false }, at(5, .08));
+$("k").querySelectorAll(".desk > .t").forEach((t, k) => { if (k < 2) F(t, { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 5, .22, .30, "power2.out"); });
+glide(5, .34, .46, 5, 6, .96);
+tl.fromTo("#note", { x: 124, y: () => 224 + dyOf({}) }, { x: 153, y: () => 148 + dyOf({}), ease: io, duration: span(5, .34, .46), immediateRender: false }, at(5, .34))
+  .fromTo("#note", { y: () => 148 + dyOf({}), scale: 1, opacity: 1 }, { y: () => 176 + dyOf({}), scale: .7, opacity: 0, ease: "power2.in", duration: span(5, .46, .56), immediateRender: false }, at(5, .46));
+glide(5, .62, .80, 6, 7, .93);
+F("#deskR .drw", { y: 24, opacity: 0 }, { y: 0, opacity: 1 }, 5, .66, .76);
+F("#deskR > .t", { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 5, .66, .76, "power2.out");
+const stamp = (sel, i, a, b, r0, r1) => { F(sel, { scale: 1.7, rotation: r0, opacity: 0 }, { scale: 1, rotation: r1, opacity: .92 }, i, a, a + (b - a) * .7, "power4.in");
+  tl.to(sel, { scale: .97, ease: "sine.inOut", duration: span(i, 0, (b - a) * .15) }, at(i, a + (b - a) * .7)).to(sel, { scale: 1, ease: "sine.inOut", duration: span(i, 0, (b - a) * .15) }, at(i, a + (b - a) * .85)); };
+stamp("#stamp6", 5, .80, .91, -14, -6);
+
+/* 7 · her name goes on it: the card, the name written in, her unit beside it, KYC once, Recorded */
+glide(6, 0, .28, 7, 8);
+F("#idc", { x: 160, rotation: 8, opacity: 0 }, { x: 0, rotation: -2, opacity: 1 }, 6, .28, .42);
+const nameW = () => $("nm").firstElementChild.offsetWidth;
+F("#cover7", { scaleX: 1 }, { scaleX: 0 }, 6, .42, .62, "none");
+F("#nib", { x: 0, opacity: 1 }, { x: () => nameW(), opacity: 1 }, 6, .42, .62, "none");
+tl.to("#nib", { opacity: 0, duration: span(6, 0, .01) }, at(6, .62));
+F("#tile7", { x: 60, y: -20, rotation: 10, opacity: 0 }, { x: 0, y: 0, rotation: -2, opacity: 1 }, 6, .62, .72);
+F("#kyc", { x: -30, opacity: 0 }, { x: 0, opacity: 1 }, 6, .70, .80);
+stamp("#stamp7", 6, .78, .90, -16, -8);
+
+/* 8 · the price moves, up some days, down some days; then Friday's way out, to her own bank */
+glide(7, 0, .26, 8, 9);
+F("#bigtag", { y: 80, scale: .85, opacity: 0 }, { y: 0, scale: 1, opacity: 1 }, 7, .26, .40);
+tl.fromTo("#arrow8", { y: 0 }, { keyframes: { y: [-9, 9, -9, 9, 0], easeEach: "sine.inOut" }, duration: span(7, .38, .52), immediateRender: false }, at(7, .38));
+tl.to("#bigtag", { y: -60, rotation: 4, opacity: 0, ease: "power2.in", duration: span(7, .54, .64) }, at(7, .54));
+F("#t8b", { y: 440, rotation: 4, opacity: 0 }, { y: 0, rotation: 0, opacity: 1 }, 7, .54, .70);
+tl.fromTo("#tap8", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, ease: out, duration: span(7, 0, .04), immediateRender: false }, at(7, .70)).to("#tap8", { opacity: 0, scale: 1.6, ease: out, duration: span(7, 0, .06) }, at(7, .74))
+  .fromTo("#press8", { opacity: 0 }, { opacity: .55, ease: "power1.out", duration: span(7, 0, .03), immediateRender: false }, at(7, .71)).to("#press8", { opacity: 0, ease: "power1.in", duration: span(7, 0, .03) }, at(7, .75));
+gsap.set("#pg-done", { xPercent: 100 });
+tl.fromTo("#pg-red", { xPercent: 0 }, { xPercent: -28, ease: "power2.inOut", duration: span(7, .76, .84), immediateRender: false }, at(7, .76))
+  .fromTo("#pg-done", { xPercent: 100 }, { xPercent: 0, ease: "power2.inOut", duration: span(7, .76, .84), immediateRender: false }, at(7, .76));
+F("#strike", { scaleX: 0 }, { scaleX: 1 }, 7, .80, .86, "none");
+F("#paid8", { scale: 1.5, rotation: -14, opacity: 0 }, { scale: 1, rotation: -6, opacity: .92 }, 7, .92, .97, "power4.in");
+$("bits").querySelectorAll(".bit").forEach((b, k) => { const a = k / 6 * Math.PI * 2;
+  F(b, { x: 204, y: 204, scale: .4, opacity: 0 }, { x: 204 + Math.cos(a) * 62, y: 204 + Math.sin(a) * 50, scale: 1, opacity: 1 }, 7, .94, .99, "power3.out"); });
+F("#fine8", { opacity: 0 }, { opacity: 1 }, 7, .60, .66, "power2.out");
+
+/* 9 · the table clears in the order it was laid; the cream stays; the note comes back; then her name on it, and the Start button */
+tl.to("#bits", { opacity: 0, ease: "power1.in", duration: span(8, 0, .10) }, at(8, 0))
+  .to("#paid8", { opacity: 0, ease: "power1.in", duration: span(8, 0, .10) }, at(8, 0))
+  .to("#pbook", { y: -80, rotation: 4, opacity: 0, ease: "power2.in", duration: span(8, .06, .22) }, at(8, .06))
+  .to("#t8b", { y: -90, rotation: 4, opacity: 0, ease: "power2.in", duration: span(8, .16, .40) }, at(8, .16))
+  ;
+glide(8, 0, .25, 9, 10, 1);
+F("#note", { x: 180, y: () => 360 + dyOf({ b: 1 }), scale: 1, opacity: 0, rotation: -4 }, { x: 180, y: () => 300 + dyOf({ b: 1 }), opacity: 1, rotation: -4 }, 8, .62, .78);
+tl.to("#settle", { opacity: 1, ease: "none", duration: span(8, .30, .55) }, at(8, .30))
+  .to(".rail", { opacity: 0, ease: "none", duration: span(8, .85, 1) }, at(8, .85));
+if (DESK.matches) tl.to("#frame", { boxShadow: "0 30px 60px -30px rgba(26,19,16,0), 0 0 0 1px rgba(255,237,213,0)", ease: "none", duration: span(8, .5, 1) }, at(8, .5));
+tl.to({}, { duration: .001 }, SUM); // the timeline's length is the whole opener
+
+/* ---------- the copy, chapter dots and CTA follow the scroll ---------- */
+const lineEl = $("line"), copy = $("copy"), ctaEl = $("cta"), dots = $("dots"), fineEl = $("fine"), chap = $("chap");
+dots.innerHTML = BEATS.map(() => "<i></i>").join("");
+const riseHTML = text => text.split(" ").map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(" ");
+let curLine = -1;
+/* which beat's line is on screen at t: the latest beat whose first sentence has risen. A function of the scroll alone, so it plays backwards too */
+function lineBeat(t) { let k = 0; BEATS.forEach((b, i) => { if (t >= at(i, b.la)) k = i; }); return k; }
+function setCopy(t, force) {
+  const k = lineBeat(t), b = BEATS[k], L = S().lines[k];
+  if (k !== curLine || force) {
+    curLine = k; copy.className = "copy " + b.pos; lineEl.classList.remove("on0", "on1");
+    lineEl.innerHTML = L.map((s, n) => `<span class="ln l${n}">${riseHTML(s)}</span>`).join("");
+    void lineEl.offsetWidth; lineEl.classList.add("on0");
+    [...dots.children].forEach((d, n) => d.classList.toggle("on", n === k)); chap.textContent = S().names[k];
+  }
+  lineEl.classList.toggle("on1", b.lb != null && t >= at(k, b.lb));
+  const fineOn = b.fine != null && t >= at(k, b.fine); fineEl.textContent = S().fine; fineEl.classList.toggle("show", fineOn);
+  $("fine8").textContent = S().fine;
+  ctaEl.classList.toggle("show", b.cta != null && t > at(k, b.cta));
+}
+/* reduced motion: no pinned, scrubbed scene. Each resting frame is cloned, with its line, into a plain stack of stages (the timeline only poses the
+   scene, in order). A language switch rebuilds it. A clone shows only the sheets of its own beat. */
+const STATIC = [[0, .85], [1, .88], [2, .94], [3, .93], [4, .90], [5, .30], [5, .94], [6, .95], [7, .52], [7, .96], [8, 1]];
+let statics = [], watchers = [], building = false;
+function buildStatic() {
+  if (building) return; building = true;
+  const op = $("opener"), stage = op.querySelector(".stage:not(.clone)");
+  statics.forEach(n => n.remove()); watchers.forEach(w => w.disconnect()); statics = []; watchers = [];
+  op.classList.add("static"); op.style.height = "auto"; tl.time(0, false);
+  STATIC.forEach(([i, f]) => {
+    const t = at(i, f); tl.time(t, false); paintDay(); setCopy(t, true);
+    const only = i === 7 ? (f < .7 ? "8a" : "8") : i === 1 ? "2" : String(i + 1);
+    const c = stage.cloneNode(true); c.classList.add("clone");
+    c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    c.querySelectorAll(".pos").forEach(p => { if (!p.dataset.b.split(" ").includes(only)) p.style.display = "none"; });
+    if (i === 8) c.querySelectorAll(".pos").forEach(p => { p.style.display = "none"; });
+    op.appendChild(c); statics.push(c);
+    const fr = c.querySelector(".frame"), ft = c.querySelector(".fit");
+    const ro = new ResizeObserver(() => { const s = Math.min(fr.clientWidth / 360, fr.clientHeight / 640); ft.style.transform = `scale(${s}) translate(-50%, -50%)`; });
+    ro.observe(fr); watchers.push(ro);
+  });
+  building = false;
+}
+let st = null;
+if (!reduce) st = ScrollTrigger.create({
+  trigger: "#opener", start: "top top", end: "bottom bottom", scrub: 0.4, animation: tl, invalidateOnRefresh: true,
+  onUpdate: self => {
+    const t = self.progress * SUM; setCopy(t); paintDay();
+    gsap.set("#rail", { scaleX: self.progress });
+    $("hint").style.opacity = self.progress > .015 ? 0 : 1;
+  },
+});
+
+/* ---------- language: the menu in the bar (lang.js), remembered on this device; the words live in words/<language>.js ---------- */
+function applyLang(l) {
+  lang = l;
+  document.querySelectorAll("[data-w]").forEach(el => { const t = S().sheet[el.dataset.w]; if (typeof t === "string") el.textContent = t; });
+  document.querySelectorAll("[data-sw]").forEach(el => { const t = S()[el.dataset.sw]; if (typeof t === "string") el.textContent = t; });
+  RupyonSections.setLang(l);
+  if (reduce) buildStatic(); else setCopy(st ? st.progress * SUM : 0, true);
+}
+RupyonLang.mount(document.querySelector(".lang-pick"));
+addEventListener("rupyon:lang", e => applyLang(e.detail));
+
+/* #beat-1 to #beat-9 jump to that beat's resting frame, #beat-N-K to its Kth sub-rest, for review and screenshots */
+function jump() {
+  const m = location.hash.match(/^#beat-([1-9])(?:-([1-9]))?$/); if (!m) return;
+  const k = +m[1] - 1, f = m[2] ? (SUB[m[1]] || [])[+m[2] - 1] ?? REST[k] : REST[k], op = $("opener");
+  scrollTo({ top: op.offsetTop + at(k, f) / SUM * (op.offsetHeight - innerHeight), behavior: "instant" });
+}
+addEventListener("hashchange", jump);
+
+/* the presenting harness (index.html) drives language and jumps from outside the frame */
+addEventListener("message", e => {
+  const m = e.data && e.data.rupyon; if (!m) return;
+  if (m.lang) RupyonLang.set(m.lang);
+  if (m.hash) { if (RupyonSections.has(m.hash)) RupyonSections.goTo(m.hash, { push: false }); else if (location.hash === m.hash) jump(); else location.hash = m.hash; }
+});
+if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
+
+[ART + "dabba-tin-body.png", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png", ART + "dabba-note-flat.png"].forEach(s => { new Image().src = s; });
+swapArt();
+RupyonSections.init({ moments: "stats" });
+RupyonLang.set(lang); applyLang(lang); setCopy(0, true);
+jump();
+</script>
+</body>
+</html>
