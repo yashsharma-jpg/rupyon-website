@@ -7,7 +7,7 @@
 <link rel="icon" href="brand/rupyon-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Sans+Bengali:wght@600&family=Noto+Sans+Gujarati:wght@600&family=Noto+Sans+Tamil:wght@600&family=Noto+Sans+Telugu:wght@600&family=Noto+Sans+Kannada:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="sections.css">
 <style>
 /* Rupyon site, variation "Kiwi beats": the same story and order as site.html, moved the way Liquidink's Kiwi site moves.
@@ -15,13 +15,6 @@
    own in CSS (the Rupyon R's heartbeat, the orbit of words, the pulses) so they stay smooth while the page is busy. */
 :root { --beat: 1.4s; } /* the Rupyon R keeps a heartbeat, lub-dub every 1.4s, as Kiwi's mark keeps its beat. Tokens, buttons, nav and every section live in sections.css */
 
-.lang-toggle { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--brand-100); box-shadow: 0 1px 2px rgba(26, 19, 16, .06); }
-.lang-toggle .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--ink); transition: transform .22s var(--ease-out); }
-.lang-toggle[data-on="hi"] .thumb { transform: translateX(100%); }
-.lang-toggle button { position: relative; height: 30px; min-width: 52px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 13px var(--f-body); cursor: pointer; transition: color .22s ease; }
-.lang-toggle button[lang="hi"] { font-family: var(--f-deva); }
-.lang-toggle button[aria-pressed="true"] { color: #fff; }
-.lang-toggle button[aria-pressed="true"] { background: transparent; color: #fff; } /* the sliding thumb is the dark pill here */
 
 /* ---------- words that rise into place, one after another ---------- */
 .rise .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
@@ -38,7 +31,7 @@
 .copy.top { top: calc(10svh + 8px); }
 .copy.bottom { bottom: 9svh; }
 .copy .line { font: 600 28px/1.25 var(--f-head); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
-:root[lang="hi"] .copy .line { font: 600 26px/1.4 var(--f-deva); letter-spacing: 0; }
+:root:not([lang="en"]) .copy .line { font: 600 26px/1.4 var(--f-script); letter-spacing: 0; }
 .cta { position: absolute; z-index: 5; left: var(--gutter); right: var(--gutter); bottom: calc(4svh + 28px); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
   opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); pointer-events: none; }
 .cta.show { opacity: 1; transform: none; pointer-events: auto; }
@@ -64,7 +57,7 @@
 .opener.static .hint, .opener.static .rail { display: none; }
 .flood { inset: -400px; clip-path: circle(0% at 50% 50%); }
 .frame-title { position: absolute; left: 0; right: 0; top: 30px; margin: 0; text-align: center; font: 600 15px var(--f-head); color: var(--ink); opacity: 0; }
-:root[lang="hi"] .frame-title { font-family: var(--f-deva); }
+:root:not([lang="en"]) .frame-title { font-family: var(--f-script); }
 .frame-chip { position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 26px; opacity: 0; white-space: nowrap; background: #fff; border: 1px solid #F3DFC4; border-radius: 999px; padding: 6px 14px; font: 600 12px var(--f-body); color: #6B5545; }
 
 /* the Rupyon R (brand/rupyon-mark.png, never redrawn): it beats, lub-dub, and a halo breathes out on each beat */
@@ -78,7 +71,7 @@
 .orbit { width: 300px; height: 300px; left: 30px; top: 150px; }
 .orbit svg { width: 100%; height: 100%; animation: spin 36s linear infinite; }
 .orbit text { font: 600 13px var(--f-body); fill: #8A7666; letter-spacing: .04em; }
-:root[lang="hi"] .orbit text { font-family: var(--f-deva); letter-spacing: 0; }
+:root:not([lang="en"]) .orbit text { font-family: var(--f-script); letter-spacing: 0; }
 .orbit .ring { fill: none; stroke: #F3DFC4; stroke-width: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -161,8 +154,8 @@
   .frame { position: relative; inset: auto; height: min(calc(100svh - 136px), 820px); aspect-ratio: 9 / 16; border-radius: 32px; box-shadow: 0 30px 60px -30px rgba(26, 19, 16, .35), 0 0 0 1px var(--brand-100); grid-column: 2; grid-row: 1; }
   .side { display: flex; flex-direction: column; gap: 32px; grid-column: 1; grid-row: 1; min-height: 280px; justify-content: center; }
   .copy, .copy.top, .copy.bottom, .cta { position: static; text-align: left; }
-  .copy .line, :root[lang="hi"] .copy .line { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.2; }
-  :root[lang="hi"] .copy .line { line-height: 1.35; }
+  .copy .line, :root:not([lang="en"]) .copy .line { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.2; }
+  :root:not([lang="en"]) .copy .line { line-height: 1.35; }
   .cta { align-items: flex-start; text-align: left; }
   .hint { display: flex; left: var(--gutter); align-items: flex-start; bottom: 48px; }
   .dots { display: flex; gap: 8px; position: absolute; left: var(--gutter); top: 50%; margin-top: 180px; }
@@ -188,7 +181,7 @@
 <nav class="nav" aria-label="Rupyon">
   <a class="logo" href="#top"><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
   <div class="nav-right">
-    <div class="lang-toggle" role="group" aria-label="Language" data-on="en"><span class="thumb" aria-hidden="true"></span><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+    <div class="lang-pick"></div>
     <a class="btn sm nav-cta" href="#start"><span data-t="cta">Start With ₹100</span><span class="arr" aria-hidden="true">→</span></a>
   </div>
 </nav>
@@ -327,6 +320,15 @@
 </footer>
 <!-- sections:end -->
 
+<script src="lang.js"></script>
+<script src="words/en.js"></script>
+<script src="words/hi.js"></script>
+<script src="words/mr.js"></script>
+<script src="words/gu.js"></script>
+<script src="words/ta.js"></script>
+<script src="words/te.js"></script>
+<script src="words/kn.js"></script>
+<script src="words/bn.js"></script>
 <script src="variant.js"></script>
 <script src="sections.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -337,29 +339,19 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id);
 gsap.registerPlugin(ScrollTrigger);
 
-/* ---------- words. The section words, and the shared ones (cta, risk, support), live in sections.js; the Hindi is a draft for native review ---------- */
-const STR = { en: { scroll: "Scroll" }, hi: { scroll: "स्क्रॉल करें" } };
-/* words inside the scene */
-const SCENE = {
-  en: { day: "DAY", autopay: "AutoPay on · Daily", withdraw: "Withdraw", withdrawAmt: "Withdraw ₹1,500", onWay: "On its way to your bank",
-    phoneTitle: "Mum’s tin, now in her phone", cardTitle: "Your savings, when you need them",
-    orbit: ["From ₹100", "Daily", "Weekly", "Monthly", "UPI AutoPay", "In your name", "Back to your bank", "8 languages"] },
-  hi: { day: "दिन", autopay: "AutoPay चालू · रोज़", withdraw: "पैसे निकालें", withdrawAmt: "₹1,500 निकालें", onWay: "आपके बैंक में आ रहा है",
-    phoneTitle: "मम्मी का डब्बा, अब फ़ोन में", cardTitle: "आपकी बचत, जब ज़रूरत हो",
-    orbit: ["₹100 से", "रोज़", "हर हफ़्ते", "हर महीने", "UPI AutoPay", "आपके नाम पर", "बैंक में वापस", "8 भाषाएँ"] },
-};
+/* ---------- words: this page's are in words/<language>.js, "kiwi" (the section words, and the shared ones, are "sections") ---------- */
+const K = () => RupyonLang.words(lang).kiwi;
 /* the seven beats, as in site.html; w is each beat's share of the scroll */
 const BEATS = [
-  { w: 1.9, pos: "bottom", line: { en: "Saving starts at ₹100.", hi: "बचत शुरू, सिर्फ़ ₹100 से।" } },
-  { w: 2, pos: "top", line: { en: "Mum’s tin. A little every day.", hi: "मम्मी का डब्बा, रोज़ थोड़ा-थोड़ा।" } },
-  { w: 2, pos: "top", line: { en: "Now the tin is in her phone.", hi: "अब वही डब्बा फ़ोन में।" } },
-  { w: 2.2, pos: "top", line: { en: "₹9,000 saved in 90 days.", hi: "90 दिन में ₹9,000 जमा।" } },
-  { w: 1.7, pos: "top", line: { en: "Fees due on Friday.", hi: "शुक्रवार तक फ़ीस भरनी है।" } },
-  { w: 2.2, pos: "top", line: { en: "Saved for months. Ready today.", hi: "महीनों की बचत, आज काम आई।" } },
-  { w: 1.4, pos: "top", line: { en: "Maa’s got it.", hi: "माँ है ना।" }, cta: true },
+  { w: 1.9, pos: "bottom" },
+  { w: 2, pos: "top" },
+  { w: 2, pos: "top" },
+  { w: 2.2, pos: "top" },
+  { w: 1.7, pos: "top" },
+  { w: 2.2, pos: "top" },
+  { w: 1.4, pos: "top", cta: true },
 ];
-let lang = "en";
-try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
+let lang = RupyonLang.code;
 
 /* words that rise: each word in its own mask, delayed one after another */
 function riseText(el, text) {
@@ -492,9 +484,9 @@ function setBeat(i, force) {
   if (i === cur && !force) return;
   cur = i; const b = BEATS[i];
   copy.className = "copy " + b.pos; lineEl.classList.remove("show");
-  riseText(lineEl, b.line[lang]); void lineEl.offsetWidth; lineEl.classList.add("show");
+  riseText(lineEl, K().beats[i]); void lineEl.offsetWidth; lineEl.classList.add("show");
   [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
-  $("frame-title").textContent = i <= 3 ? SCENE[lang].phoneTitle : SCENE[lang].cardTitle;
+  $("frame-title").textContent = i <= 3 ? K().scene.phoneTitle : K().scene.cardTitle;
   if (reduce && force) buildStatic();
 }
 /* reduced motion: no pinned, scrubbed scene. Each beat's resting frame is cloned, with its line, into a plain stack of stages (the timeline is only
@@ -534,19 +526,16 @@ else gsap.timeline({ defaults: { ease: out } })
   .fromTo("#mark", { scale: 2.6, rotation: -45 }, { scale: 1, rotation: 0, duration: 1.2 })
   .fromTo("#orbit", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .9 }, .5);
 
-/* ---------- language switch: English first, remembered on this device ---------- */
-const toggle = document.querySelector(".lang-toggle"), toggles = toggle.querySelectorAll("button");
+/* ---------- language: the menu in the bar (lang.js), remembered on this device; the words live in words/<language>.js ---------- */
 function applyLang(l) {
-  lang = l; document.documentElement.lang = l; toggle.dataset.on = l;
-  document.querySelectorAll("[data-t]").forEach(el => { const t = STR[l][el.dataset.t]; if (t != null) el.textContent = t; });
-  document.querySelectorAll("[data-s]").forEach(el => { el.textContent = SCENE[l][el.dataset.s]; });
-  $("orbit-text").textContent = SCENE[l].orbit.join("  ·  ") + "  ·";
-  toggles.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  lang = l;
+  document.querySelectorAll("[data-t]").forEach(el => { const t = K()[el.dataset.t]; if (typeof t === "string") el.textContent = t; });
+  document.querySelectorAll("[data-s]").forEach(el => { el.textContent = K().scene[el.dataset.s]; });
+  $("orbit-text").textContent = K().scene.orbit.join("  ·  ") + "  ·";
   RupyonSections.setLang(l); setBeat(Math.max(cur, 0), true);
-  try { localStorage.setItem("rupyon-lang", l); } catch (e) {}
 }
-toggles.forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
-
+RupyonLang.mount(document.querySelector(".lang-pick"));
+addEventListener("rupyon:lang", e => applyLang(e.detail));
 
 /* #beat-1 to #beat-7 jump to that beat's resting frame, for review and screenshots */
 function jump() {
@@ -559,14 +548,14 @@ addEventListener("hashchange", jump);
 /* the presenting harness (index.html) drives language and jumps from outside the frame */
 addEventListener("message", e => {
   const m = e.data && e.data.rupyon; if (!m) return;
-  if (m.lang === "en" || m.lang === "hi") applyLang(m.lang);
+  if (m.lang) RupyonLang.set(m.lang);
   if (m.hash) { if (RupyonSections.has(m.hash)) RupyonSections.goTo(m.hash, { push: false }); else if (location.hash === m.hash) jump(); else location.hash = m.hash; }
 });
 if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
 
 [ART + "dabba-tin-body.png", ART + "dabba-tin-lid-orange.png", ART + "hand-phone-hold-woman-v2-screen.png", ART + "hand-phone-thumb-woman-v2-screen.png", ART + "dabba-daughter-slip.png"].forEach(s => { new Image().src = s; });
 RupyonSections.init({ fan: true });
-applyLang(lang);
+RupyonLang.set(lang); applyLang(lang);
 jump();
 </script>
 </body>

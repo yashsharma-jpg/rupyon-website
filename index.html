@@ -7,7 +7,7 @@
 <link rel="icon" href="brand/rupyon-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
 <style>
 /* Presenting harness for the site: switch between a phone (390 x 844), a desktop (1440 x 900) or both, scaled to fit the window.
    On a narrow screen it steps aside and shows the site full screen. It talks to the site with postMessage, so it works locally and when published. */
@@ -19,7 +19,22 @@ body { background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, system-ui
 .bar h1 { font: 600 17px "Anek Latin", Inter, sans-serif; margin: 0 6px 0 0; white-space: nowrap; }
 .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
 .seg button { font: 600 13px Inter, sans-serif; color: var(--ink-3); background: transparent; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
-.seg button[lang="hi"] { font-family: "Noto Sans Devanagari", Inter, sans-serif; }
+/* the language menu (lang.js), in the bar's dark colours */
+[lang="hi"], [lang="mr"] { font-family: "Noto Sans Devanagari", Inter, sans-serif; } [lang="bn"] { font-family: "Noto Sans Bengali", Inter, sans-serif; }
+[lang="gu"] { font-family: "Noto Sans Gujarati", Inter, sans-serif; } [lang="ta"] { font-family: "Noto Sans Tamil", Inter, sans-serif; }
+[lang="te"] { font-family: "Noto Sans Telugu", Inter, sans-serif; } [lang="kn"] { font-family: "Noto Sans Kannada", Inter, sans-serif; }
+.lang-pick { position: relative; }
+.lp-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font: 600 13px Inter, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.lp-btn .lp-cur { font-weight: 600; }
+.lp-chev { color: var(--ink-3); transition: transform .15s cubic-bezier(0.23, 1, 0.32, 1); }
+.lp-btn[aria-expanded="true"] .lp-chev { transform: rotate(180deg); }
+.lp-menu { position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; min-width: 168px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .5);
+  transform-origin: top left; opacity: 0; transform: scale(.96); transition: opacity .15s cubic-bezier(0.23, 1, 0.32, 1), transform .15s cubic-bezier(0.23, 1, 0.32, 1); }
+.lp-menu.on { opacity: 1; transform: none; }
+.lp-menu button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 0 10px; font-size: 14px; font-weight: 500; color: var(--ink); background: transparent; border: 0; border-radius: 8px; cursor: pointer; text-align: left; }
+.lp-menu button:hover, .lp-menu button:focus-visible { background: var(--line); outline: none; }
+.lp-check { color: var(--brand); visibility: hidden; } .lp-menu button[aria-checked="true"] .lp-check { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .lp-menu, .lp-chev { transition: none; } }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 .jump { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); font-weight: 500; }
@@ -52,7 +67,7 @@ body.bare #pf { width: 100%; height: 100%; }
   <h1>Rupyon · Maa hai na</h1>
   <div class="seg" role="group" aria-label="View"><button type="button" data-view="phone" aria-pressed="false">Phone</button><button type="button" data-view="desktop" aria-pressed="false">Desktop</button><button type="button" data-view="both" aria-pressed="false">Both</button></div>
   <div class="seg" role="group" aria-label="Variation"><button type="button" data-site="site.html" aria-pressed="false">Original</button><button type="button" data-site="kiwi.html" aria-pressed="false">Kiwi beats</button><button type="button" data-site="moodboard.html" aria-pressed="false">Moodboard</button><button type="button" data-site="goals.html" aria-pressed="false">Goals</button></div>
-  <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="hi" lang="hi" aria-pressed="false">हिंदी</button></div>
+  <div class="lang-pick" id="lang-pick"></div>
   <label class="jump">Jump to
     <select id="jump"></select>
   </label>
@@ -61,6 +76,15 @@ body.bare #pf { width: 100%; height: 100%; }
   <div class="slot" id="phone-slot"><span class="label">Phone · 390 × 844</span><div class="scale"><div class="phone"><iframe id="pf" title="Phone view"></iframe></div></div></div>
   <div class="slot" id="desk-slot"><span class="label">Desktop · 1440 × 900</span><div class="scale"><div class="desk"><div class="chrome"><i></i><i></i><i></i></div><iframe id="df" title="Desktop view"></iframe></div></div></div>
 </div>
+<script src="lang.js"></script>
+<script src="words/en.js"></script>
+<script src="words/hi.js"></script>
+<script src="words/mr.js"></script>
+<script src="words/gu.js"></script>
+<script src="words/ta.js"></script>
+<script src="words/te.js"></script>
+<script src="words/kn.js"></script>
+<script src="words/bn.js"></script>
 <script>
 let SITE = "site.html";
 const PHONE = [410, 864], DESK = [1440, 928], GAP = 32;
@@ -105,23 +129,25 @@ function layout() {
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { view = b.dataset.view; try { localStorage.setItem("rupyon-view", view); } catch (e) {} layout(); }));
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
-  lang = b.dataset.lang; document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+/* the language menu: a pick goes to both frames (each remembers it), the bar itself stays in English */
+RupyonLang.mount(document.getElementById("lang-pick"), { value: RupyonLang.has(lang) ? lang : "en", onPick: l => {
+  lang = l; try { localStorage.setItem("rupyon-lang", l); } catch (e) {}
   [pf, df].forEach(f => send(f, { lang }));
-}));
-document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lang === lang)));
-/* the four variations: the original scroll story, the one that moves to Kiwi's beats, the moodboard's tabletop, and the goals story */
+} });
+/* the four variations: the original scroll story, the one that moves to Kiwi's beats, the moodboard's tabletop and the goals story (Clean and the Others modes are drafts, kept on the drafts branch) */
+const SITES = ["site.html", "kiwi.html", "moodboard.html", "goals.html"];
+if (!SITES.includes(SITE)) SITE = SITES[0]; // a device that last showed a draft opens on the Original
 function markSite() { document.querySelectorAll("button[data-site]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.site === SITE))); }
 function setSite(s) {
-  if (!["site.html", "kiwi.html", "moodboard.html", "goals.html"].includes(s)) return;
+  if (!SITES.includes(s)) return;
   SITE = s; hash = ""; buildJump(); try { localStorage.setItem("rupyon-site", SITE); } catch (e) {}
   markSite(); [pf, df].forEach(f => { if (f.dataset.site) load(f); });
 }
 document.querySelectorAll("button[data-site]").forEach(b => b.addEventListener("click", () => setSite(b.dataset.site)));
 markSite();
-/* the Jump-to list follows the variation: beats for the first two, chapters for Moodboard, the nine beats for Goals, and the shared sections for all */
+/* the Jump-to list follows the variation: beats for the first two, chapters for Moodboard, the nine beats for Goals, then the shared sections */
 const BEATS = [["#beat-1", "1 · Hero"], ["#beat-2", "2 · Days add up"], ["#beat-3", "3 · Into the phone"], ["#beat-4", "4 · In her hand"], ["#beat-5", "5 · The need"], ["#beat-6", "6 · Maa hai na"], ["#beat-7", "7 · Everywhere"]];
-const GOAL_BEATS = [["#beat-1", "1 · ₹100"], ["#beat-2", "2 · Into her phone"], ["#beat-3", "3 · Fees, covered"], ["#beat-4", "4 · Plan a goal"], ["#beat-5", "5 · Backup fund"], ["#beat-6", "6 · Education"], ["#beat-7", "7 · Wedding"], ["#beat-8", "8 · Own home"], ["#beat-9", "9 · ₹100 today"]];
+const GOAL_BEATS = [["#beat-1", "1 · ₹100"], ["#beat-2", "2 · Into her phone"], ["#beat-3", "3 · Fees, from savings"], ["#beat-4", "4 · Goals get bigger"], ["#beat-5", "5 · Backup fund"], ["#beat-6", "6 · Education"], ["#beat-7", "7 · Wedding"], ["#beat-8", "8 · Own home"], ["#beat-9", "9 · Start with ₹100"]];
 const CHAPTERS = [["#kitchen", "1 · Kitchen"], ["#savings", "2 · Daily savings"], ["#fees", "3 · School fees"], ["#pay", "4 · Phone pays"], ["#bicycle", "5 · Bicycle"], ["#closing", "6 · Closing"]];
 const SECTIONS = [["#moments", "Moments"], ["#rhythm", "Save the way you earn"], ["#yours", "Your money"], ["#language", "Language"], ["#start", "Start"]];
 const jumpSel = document.getElementById("jump");

@@ -8,7 +8,7 @@
   --success-50: #ECFDF3; --success-200: #ABEFC6; --success-600: #079455; --success-700: #067647;
   --f-head: "Anek Latin", "Inter", system-ui, sans-serif;
   --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-deva: "Noto Sans Devanagari", "Noto Sans", "Inter", system-ui, sans-serif;
+  --f-script: "Noto Sans Devanagari", "Noto Sans", "Inter", system-ui, sans-serif; /* the Indian scripts' font, set per language below */
   --gutter: max(16px, env(safe-area-inset-left, 0px));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -23,15 +23,23 @@ html { scroll-padding-top: var(--nav-h); }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--canvas); color: var(--ink); font: 16px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
-[lang="hi"] { font-family: var(--f-deva); }
+/* each Indian language runs on the Noto Sans of its script, as in the app; set on any element with a lang, so a word in
+   another script inside the page (the language list, the menu) gets its own font */
+[lang="hi"], [lang="mr"] { --f-script: "Noto Sans Devanagari", "Noto Sans", "Inter", system-ui, sans-serif; }
+[lang="bn"] { --f-script: "Noto Sans Bengali", "Noto Sans", "Inter", system-ui, sans-serif; }
+[lang="gu"] { --f-script: "Noto Sans Gujarati", "Noto Sans", "Inter", system-ui, sans-serif; }
+[lang="ta"] { --f-script: "Noto Sans Tamil", "Noto Sans", "Inter", system-ui, sans-serif; }
+[lang="te"] { --f-script: "Noto Sans Telugu", "Noto Sans", "Inter", system-ui, sans-serif; }
+[lang="kn"] { --f-script: "Noto Sans Kannada", "Noto Sans", "Inter", system-ui, sans-serif; }
+[lang]:not([lang="en"]) { font-family: var(--f-script); }
 h1, h2, h3 { font-family: var(--f-head); font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 img { max-width: 100%; }
 a, button { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 3px; }
 .sec:focus { outline: none; }
-:root[lang="hi"] body, :root[lang="hi"] .btn { font-family: var(--f-deva); }
-:root[lang="hi"] h2 { font-family: var(--f-deva); letter-spacing: 0; line-height: 1.4; }
+:root:not([lang="en"]) body, :root:not([lang="en"]) .btn { font-family: var(--f-script); }
+:root:not([lang="en"]) h2 { font-family: var(--f-script); letter-spacing: 0; line-height: 1.4; }
 
 /* ---------- one button: press feedback, an arrow that leans in, hover only for a real pointer ---------- */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 999px; border: 0;
@@ -56,10 +64,32 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); out
 .logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font: 600 22px var(--f-head); letter-spacing: -0.02em; }
 .logo .wordmark { display: block; width: auto; height: 26px; }
 .nav-right { display: flex; align-items: center; gap: 8px; }
-.lang-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--brand-100); box-shadow: 0 1px 2px rgba(26, 19, 16, .06); }
-.lang-toggle button { height: 30px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 13px var(--f-body); cursor: pointer; transition: background-color .15s, color .15s; }
-.lang-toggle button[lang="hi"] { font-family: var(--f-deva); }
-.lang-toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+/* the language menu (lang.js): a pill with the language's own name; the list drops from its top-right corner (it sits at the right of
+   the bar), 150ms, scale .96 and fade, the app's ease-out */
+.lang-pick { position: relative; }
+.lp-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--brand-100); border-radius: 999px;
+  background: rgba(255, 255, 255, .85); box-shadow: 0 1px 2px rgba(26, 19, 16, .06); color: var(--ink); font: 600 13px var(--f-body); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease; }
+.lp-btn > svg:first-child { color: var(--brand-700); flex: none; }
+.lp-cur { white-space: nowrap; }
+.lp-cur:lang(en) { font-family: var(--f-body); }
+.lp-chev { color: var(--ink-3); flex: none; transition: transform .15s var(--ease-out); }
+.lp-btn[aria-expanded="true"] .lp-chev { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .lp-btn:hover { background: #fff; border-color: var(--brand-200); } }
+.lp-btn:focus-visible, .lp-menu button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.lp-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; min-width: 184px; padding: 6px; background: #fff; border: 1px solid var(--brand-100);
+  border-radius: 16px; box-shadow: 0 16px 40px -12px rgba(26, 19, 16, .28), 0 2px 6px rgba(26, 19, 16, .06);
+  transform-origin: top right; opacity: 0; transform: scale(.96); transition: opacity .15s var(--ease-out), transform .15s var(--ease-out); }
+.lp-menu.on { opacity: 1; transform: none; }
+.lp-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
+.lp-menu button:lang(en) { font-family: var(--f-body); }
+@media (hover: hover) and (pointer: fine) { .lp-menu button:hover { background: var(--brand-50); } }
+.lp-menu button:focus-visible { outline-offset: -2px; background: var(--brand-50); }
+.lp-check { color: var(--brand-600); flex: none; visibility: hidden; }
+.lp-menu button[aria-checked="true"] { font-weight: 600; }
+.lp-menu button[aria-checked="true"] .lp-check { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .lp-menu, .lp-chev { transition: none; } }
 @media (max-width: 479px) { .nav-cta { display: none; } }
 @media (min-width: 900px) { .nav { padding-top: 20px; } }
 
@@ -94,12 +124,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); out
 .who.bahu { background: var(--brand-800); }
 .who.self { background: var(--ink); color: var(--canvas); }
 .due { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink-2); }
-:root[lang="hi"] .who { letter-spacing: 0; text-transform: none; font-size: 13px; }
+:root:not([lang="en"]) .who { letter-spacing: 0; text-transform: none; font-size: 13px; }
 .mbody { display: flex; flex-direction: column; gap: 8px; padding: 16px 4px 16px; }
 .mtitle { font: 600 17px/24px var(--f-head); letter-spacing: -.01em; }
-:root[lang="hi"] .mtitle { font-family: var(--f-deva); line-height: 24px; letter-spacing: 0; }
+:root:not([lang="en"]) .mtitle { font-family: var(--f-script); line-height: 24px; letter-spacing: 0; }
 .moment .mline { font-size: 15px; line-height: 22px; color: var(--ink-2); }
-:root[lang="hi"] .moment .mline { line-height: 24px; }
+:root:not([lang="en"]) .moment .mline { line-height: 24px; }
 .mamt { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
 .amt { font: 600 34px/1 var(--f-head); font-variant-numeric: tabular-nums; color: var(--brand-800); }
 .rdy { font-size: 14px; font-weight: 600; color: var(--success-700); }
@@ -147,7 +177,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); out
 .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--success-200); border-radius: 999px; }
 .seg button { height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 15px var(--f-body); cursor: pointer; transition: background-color .15s, color .15s; }
 .seg button[aria-pressed="true"] { background: var(--success-700); color: #fff; }
-:root[lang="hi"] .seg button { font-family: var(--f-deva); }
+:root:not([lang="en"]) .seg button { font-family: var(--f-script); }
 .calc input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--success-600); }
 .calc-out { background: var(--card); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .olabel { font-size: 14px; color: var(--ink-2); }
@@ -170,8 +200,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); out
 .pcard-t { position: absolute; top: 23px; left: 23px; width: min(260px, calc(100% - 46px)); display: flex; flex-direction: column; gap: 8px; }
 .pcard h3 { font: 600 24px/32px var(--f-head); letter-spacing: -0.01em; text-wrap: wrap; color: var(--ink); } /* the app's own heading-1 */
 .pcard p { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink-2); }
-:root[lang="hi"] .pcard h3 { font-family: var(--f-deva); font-size: 22px; line-height: 32px; letter-spacing: 0; }
-:root[lang="hi"] .pcard p { line-height: 22px; }
+:root:not([lang="en"]) .pcard h3 { font-family: var(--f-script); font-size: 22px; line-height: 32px; letter-spacing: 0; }
+:root:not([lang="en"]) .pcard p { line-height: 22px; }
 .pcard-i { position: absolute; top: var(--t); right: var(--r); width: var(--w); height: var(--h); pointer-events: none; }
 .pcard-i img { display: block; width: 100%; height: auto; max-width: none; }
 .pcard-i.crop { overflow: hidden; }
@@ -201,7 +231,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-500); out
 .lang:lang(ta) { font-family: "Noto Sans Tamil", sans-serif; }
 .lang:lang(te) { font-family: "Noto Sans Telugu", sans-serif; }
 .lang:lang(kn) { font-family: "Noto Sans Kannada", sans-serif; }
-.lang:lang(mr), .lang:lang(hi) { font-family: var(--f-deva); }
+.lang:lang(mr), .lang:lang(hi) { font-family: var(--f-script); }
 @media (min-width: 900px) {
   /* the heading on the left, the eight scripts on the right: the section carries its own weight */
   #language .sec-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 64px; }
@@ -226,25 +256,35 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
   .moments--fan .moment, .moments--fan .moment > * { transition: opacity .2s ease; }
 }
 
-/* goal cards (goals.html, RupyonSections.init({ moments: "goals" }), which adds .moments--goals): one row, edge to edge, drifting left on its
-   own and fading at both ends. The row is a grid and every card's parts sit on its rows (subgrid), so titles, amounts, timelines and the
+/* goal cards (goals.html, RupyonSections.init({ moments: "goals" }), which adds .moments--goals): one row, edge to edge, fading at both
+   ends, that glides from card to card on its own (sections.js) with the card being shown in the middle, lifted and in its colour. The row is a grid and every card's parts sit on its rows (subgrid), so titles, amounts, timelines and the
    daily ask line up across the cards whatever the text length. Each card: the app's arch-tile scene, the title and its line, what the goal
    costs then, its horizon on a five-year scale, and the daily ask, all in the goal's own colour */
-.moments.moments--goals { position: relative; display: block; overflow: visible; margin: 0 calc(var(--br, var(--gutter)) * -1) 0 calc(var(--bl, var(--gutter)) * -1); padding: 0 0 60px; } /* --bl, --br: set by sections.js */
+.moments.moments--goals { position: relative; display: block; overflow: visible; margin: 0 calc(var(--br, var(--gutter)) * -1) 0 calc(var(--bl, var(--gutter)) * -1); padding: 0 0 16px; } /* --bl, --br: set by sections.js */
 .moments--goals + .mdots { display: none; }
-.lane { overflow: hidden; padding: 8px 0 8px var(--bl, var(--gutter));
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--bl, 40px), #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--bl, 40px), #000 calc(100% - 40px), transparent);
-  transition: opacity .3s var(--ease-out), translate .3s var(--ease-out), transform .6s var(--ease-out); } /* the left fade spans the margin, so the first card starts at full strength */
-.track { display: grid; grid-auto-flow: column; grid-auto-columns: 296px; grid-template-rows: repeat(6, auto); width: max-content; animation: lane-left var(--dur, 52s) linear infinite; } /* --dur: about 10s a card, set by sections.js */
-@keyframes lane-left { to { transform: translateX(-50%); } }
-.moments--goals.paused .track, .moments--goals.held .track, .moments--goals.off .track, .moments--goals:focus-within .track { animation-play-state: paused; }
-@media (hover: hover) and (pointer: fine) { .moments--goals:hover .track { animation-play-state: paused; } }
-.moments--goals .moment.goal { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; margin-right: 16px; padding: 12px 16px 16px; scroll-snap-align: start; }
+/* the row scrolls (by hand too), snapping cards to its middle; 20px above and 32px below leave room for the lift and its shadow */
+.lane { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 20px 0 32px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 clamp(20px, 6%, 80px), #000 calc(100% - clamp(20px, 6%, 80px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 clamp(20px, 6%, 80px), #000 calc(100% - clamp(20px, 6%, 80px)), transparent);
+  transition: opacity .3s var(--ease-out), translate .3s var(--ease-out), transform .6s var(--ease-out); }
+.lane::-webkit-scrollbar { display: none; }
+.moments--goals:focus-visible { outline: none; }
+.moments--goals:focus-visible .moment.goal.on { outline: 2px solid var(--brand-500); outline-offset: 3px; }
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: 296px; grid-template-rows: repeat(6, auto); width: max-content; }
+/* every card rests a step back (96%, softer); the one being shown comes forward: full size, 10px up, its border and shadow in its own
+   colour. 450ms on the app's ease-out, so the lift lands as the glide does */
+.moments--goals .moment.goal { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; margin-right: 16px; padding: 12px 16px 16px; scroll-snap-align: center;
+  opacity: .7; transform: scale(.96); box-shadow: 0 1px 2px rgba(26, 19, 16, .04);
+  transition: transform .45s var(--ease-out), opacity .45s var(--ease-out), box-shadow .45s var(--ease-out), border-color .3s ease; }
+.moments--goals .moment.goal.on { opacity: 1; transform: translateY(-10px); border-color: color-mix(in srgb, var(--goal) 40%, transparent);
+  box-shadow: 0 28px 48px -24px color-mix(in srgb, var(--goal) 55%, transparent), 0 2px 8px rgba(26, 19, 16, .06); }
 .moment.goal .art { aspect-ratio: 5 / 4; margin: 0 -4px 16px; background: var(--wash); }
 .moment.goal .art::after { display: none; }
 .moment.goal .art img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 80%; } /* the tiles' people stand low in the frame */
-.moment.goal .mtitle { align-self: start; }
-.moment.goal .mline { align-self: start; margin-top: 4px; }
+/* moment first: the scene is the headline, the goal's name a small label under it in the goal's colour */
+.moment.goal .mtitle { align-self: start; font-size: 19px; line-height: 26px; text-wrap: balance; }
+:root:not([lang="en"]) .moment.goal .mtitle { line-height: 28px; }
+.moment.goal .mline { align-self: start; margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--goal); }
+:root:not([lang="en"]) .moment.goal .mline { line-height: 20px; }
 .moment.goal .mamt { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 16px; }
 .moment.goal .amt { color: var(--goal); }
 .moment.goal .rdy { color: var(--ink-2); font-weight: 500; }
@@ -255,34 +295,28 @@ footer { padding: 64px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 96p
 .hzt { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .put { align-self: end; justify-self: start; margin-top: 16px; padding: 6px 12px; border-radius: 999px; background: var(--wash); font-size: 14px; font-weight: 500; color: var(--ink); }
 .put b { font-weight: 700; color: var(--goal); }
-/* the pause button: 44px to tap, under the row at its right, in line with the page's edge */
-.lane-pause { position: absolute; right: var(--br, var(--gutter)); bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--brand-100); border-radius: 50%;
-  background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 6px 16px -8px rgba(26, 19, 16, .3); }
-.lane-pause:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
 @media (min-width: 900px) { .track { grid-auto-columns: 316px; } }
 /* everyday cards (the toggle's second state): the need's object art, contained on the brand wash, with the floor shadow the story cards use */
 .moment.goal.everyday .art img { width: auto; height: 78%; max-width: 72%; object-fit: contain; }
 .moment.goal.everyday .art::after { display: block; }
 .moment.goal.everyday .art { display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 100%, var(--brand-100), var(--brand-50) 70%); }
 .moment.goal.everyday .hzbar i { min-width: 0; }
-/* the toggle, Big goals | Everyday: the nav language toggle's look (white track, ink thumb that slides), 44px to tap, then the line that
+/* the toggle, Everyday needs | Life goals: the nav language toggle's look (white track, ink thumb that slides), 44px to tap, then the line that
    changes with the state. Between the heading and the row, 24px above the row */
 .mtoggle { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: calc(24px - var(--head-gap)); }
 .mtabs { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--brand-100); box-shadow: 0 1px 2px rgba(26, 19, 16, .06); }
 .mthumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--ink); transition: transform .28s var(--ease-out); }
-.mtoggle[data-on="everyday"] .mthumb { transform: translateX(100%); }
+.mtoggle[data-on="goals"] .mthumb { transform: translateX(100%); } /* everyday sits first */
 .mtabs button { position: relative; min-width: 128px; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 15px var(--f-body); cursor: pointer; transition: color .2s ease; }
-:root[lang="hi"] .mtabs button { font-family: var(--f-deva); }
+:root:not([lang="en"]) .mtabs button { font-family: var(--f-script); }
 .mtabs button[aria-selected="true"] { color: #fff; }
 .mtabs button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
 .mbridge { max-width: 40rem; font-size: 14px; line-height: 20px; color: var(--ink-3); }
 @media (max-width: 479px) { .mtoggle { align-items: stretch; } .mtabs button { min-width: 0; } }
 /* a switch: the row fades and drops 8px out (160ms), the cards swap, and the new set fades in from its first card (300ms) */
 .moments--goals.swap .lane { opacity: 0; translate: 0 8px; transition-duration: .16s; }
-/* reduced motion: the row stands still, the copies go, and it scrolls by hand */
+/* reduced motion: the row only moves by hand, and the card being shown changes without animating */
 @media (prefers-reduced-motion: reduce) {
-  .track { animation: none; }
-  .lane { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline-start: var(--bl, var(--gutter)); scrollbar-width: none; }
-  .lane-pause, .moment.goal[aria-hidden="true"] { display: none; }
+  .moments--goals .moment.goal { transition: none; }
   .mthumb, .mtabs button { transition: none; }
 }

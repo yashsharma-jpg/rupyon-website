@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The app's fonts only: Anek Latin for headings, Inter for text, Noto Sans for Hindi and the other Indian scripts. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Sans+Bengali:wght@600&family=Noto+Sans+Gujarati:wght@600&family=Noto+Sans+Tamil:wght@600&family=Noto+Sans+Telugu:wght@600&family=Noto+Sans+Kannada:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="sections.css">
 <style>
 /* Moodboard: the tabletop camera story as the hero (from the motion study), then the same sections as the Original page.
@@ -16,7 +16,7 @@
 u { text-decoration: none; }
 
 :root { --ground: #e1d5bd; --paper: #fff5e1; --paper-shadow: 0 1px 2px #51361e26, 0 6px 18px -7px #51361e5c;
-  --f-serif: var(--f-head); --f-serif-hi: var(--f-deva); } /* the sheets use the app's heading fonts too */
+  --f-serif: var(--f-head); --f-serif-ind: var(--f-script); } /* the sheets use the app's heading fonts too */
 :root { --nav-h: 64px; } /* the fixed masthead's height: sections.css turns it into scroll-padding, and the anchor helper aims below it */
 
 /* masthead and chapter bar (fixed) */
@@ -26,7 +26,7 @@ u { text-decoration: none; }
 .masthead-right { display: flex; align-items: center; gap: 10px; }
 .play { display: none; border: 1px solid #9c8b75; border-radius: 999px; background: #fff7e5; color: var(--ink); padding: 0 16px; height: 36px; font: 500 14px var(--f-body); cursor: pointer; white-space: nowrap; }
 .moving .play { display: inline-block; }
-:root[lang="hi"] .play, :root[lang="hi"] .controls { font-family: var(--f-deva); }
+:root:not([lang="en"]) .play, :root:not([lang="en"]) .controls { font-family: var(--f-script); }
 .play:hover { background: #fff; }
 .controls { bottom: 0; min-height: 64px; border-top: 1px solid #bcae98; transition: opacity .25s cubic-bezier(0.23, 1, 0.32, 1), transform .25s cubic-bezier(0.23, 1, 0.32, 1); }
 .controls.off { opacity: 0; transform: translateY(100%); pointer-events: none; }
@@ -46,10 +46,10 @@ u { text-decoration: none; }
 .sheet .copy em { display: block; font-style: normal; font-weight: 500; opacity: .78; } /* Anek has no italic: the second line is lighter instead */
 .sheet .copy h1 { font-size: 10.3cqw; }
 .sheet .copy p { margin: 3cqw 0 0; max-width: 27ch; font-size: clamp(15px, 1.85cqw, 23px); line-height: 1.42; }
-:root[lang="hi"] .sheet .copy h1, :root[lang="hi"] .sheet .copy h2 { font-family: var(--f-serif-hi); font-weight: 600; font-size: 6.2cqw; line-height: 1.16; letter-spacing: 0; }
-:root[lang="hi"] .sheet .copy h1 { font-size: 8.6cqw; }
-:root[lang="hi"] .sheet .copy p { line-height: 1.6; }
-:root[lang="hi"] .sheet .copy em { font-style: normal; }
+:root:not([lang="en"]) .sheet .copy h1, :root:not([lang="en"]) .sheet .copy h2 { font-family: var(--f-serif-ind); font-weight: 600; font-size: 6.2cqw; line-height: 1.16; letter-spacing: 0; }
+:root:not([lang="en"]) .sheet .copy h1 { font-size: 8.6cqw; }
+:root:not([lang="en"]) .sheet .copy p { line-height: 1.6; }
+:root:not([lang="en"]) .sheet .copy em { font-style: normal; }
 .illustration { position: relative; overflow: hidden; }
 .illustration > svg { position: absolute; width: 100%; height: 100%; }
 .sun { position: absolute; width: 95%; aspect-ratio: 1; top: 6%; left: 8%; background: #efb56a; border-radius: 50%; }
@@ -70,7 +70,7 @@ u { text-decoration: none; }
 .fee-slip { position: absolute; left: 5%; top: 11%; width: 50%; padding: 6%; background: #ffe1a9; color: #592e1d; box-shadow: var(--paper-shadow); transform: rotate(-8deg); }
 .fee-slip span { font-size: 1.8cqw; border-width: 1px; }
 .fee-slip b { font: 600 4.2cqw var(--f-serif); font-variant-numeric: tabular-nums; }
-:root[lang="hi"] .ledger-page b, :root[lang="hi"] .fee-slip span { font-family: var(--f-serif-hi); font-weight: 600; }
+:root:not([lang="en"]) .ledger-page b, :root:not([lang="en"]) .fee-slip span { font-family: var(--f-serif-ind); font-weight: 600; }
 /* the phone sheet: the hand art sits over the real app screens, which slide behind its screen hole */
 .pay { background: #214c4f; color: #f4efe2; }
 .pay::after { left: 30%; transform: rotate(3deg); }
@@ -115,7 +115,7 @@ body:not(.moving) .shot2 { display: block; position: absolute; z-index: 3; left:
  .sheet { width: min(86vw, 55svh); height: min(126vw, 79svh); grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
  .sheet .copy { padding: 6cqw 7cqw 3cqw; }
  .sheet .copy h1, .sheet .copy h2 { font-size: 11cqw; }
- :root[lang="hi"] .sheet .copy h1, :root[lang="hi"] .sheet .copy h2 { font-size: 8.6cqw; }
+ :root:not([lang="en"]) .sheet .copy h1, :root:not([lang="en"]) .sheet .copy h2 { font-size: 8.6cqw; }
  .sheet .copy h1 em, .sheet .copy h2 em { display: inline; }
  .sheet .copy h1 em::before, .sheet .copy h2 em::before { content: " "; }
  .sheet .copy p { margin-top: 3cqw; font-size: clamp(14px, 4.2cqw, 18px); max-width: 32ch; }
@@ -133,7 +133,7 @@ body:not(.moving) .shot2 { display: block; position: absolute; z-index: 3; left:
  .coda { grid-template-rows: 60% 40%; }
  .coda .copy { padding-bottom: 1cqw; }
  .coda .copy h2 { font-size: 10cqw; }
- :root[lang="hi"] .coda .copy h2 { font-size: 8cqw; }
+ :root:not([lang="en"]) .coda .copy h2 { font-size: 8cqw; }
  .coda .copy p { margin-top: 1.6cqw; }
  .sheet .copy .btn { margin-top: 3.5cqw; height: 42px; font-size: 15px; }
  .sheet .copy p.risk { margin-top: 2.2cqw; font-size: 10px; max-width: none; }
@@ -144,9 +144,10 @@ body:not(.moving) .shot2 { display: block; position: absolute; z-index: 3; left:
  .masthead { height: 52px; gap: 8px; }
  .masthead-right { gap: 6px; }
  .play { padding: 0 11px; height: 32px; font-size: 13px; }
- .masthead .lang-toggle button { height: 26px; min-width: 36px; padding: 0 8px; font-size: 12px; }
+ .masthead .lang-pick .lp-btn { height: 32px; padding: 0 8px; }
  .controls { justify-content: center; min-height: 55px; padding: 0 3px env(safe-area-inset-bottom); }
  .controls a { padding: 9px 9px; font-size: 13px; }
+ :root:not([lang="en"]) .controls a { padding: 9px 6px; font-size: 12px; } /* Indian scripts run wider */
  .controls .full { display: none; }
  .controls .short { display: inline; }
  .cue { display: none; }
@@ -169,7 +170,7 @@ body.hero-on .variant { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
   <a class="logo" href="#kitchen" data-chapter><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
   <div class="masthead-right">
     <button class="play" type="button" data-t="play">Play walkthrough</button>
-    <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+    <div class="lang-pick"></div>
     <a class="btn sm nav-cta" href="#start" data-t="cta">Start With ₹100</a>
   </div>
 </header>
@@ -300,48 +301,36 @@ body.hero-on .variant { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 </nav></div>
 
 <script>window.DABBA_ASSETS = "assets/dabba/";</script>
+<script src="lang.js"></script>
+<script src="words/en.js"></script>
+<script src="words/hi.js"></script>
+<script src="words/mr.js"></script>
+<script src="words/gu.js"></script>
+<script src="words/ta.js"></script>
+<script src="words/te.js"></script>
+<script src="words/kn.js"></script>
+<script src="words/bn.js"></script>
 <script src="variant.js"></script>
 <script src="sections.js"></script>
 <script>
 /* ---------- words, in English and Hindi. The Hindi is a draft for native review ---------- */
 /* The sheet copy. The Hindi is a draft for native review, same as the rest. Copy rules: no dashes, colons, semicolons or exclamation marks.
    Keys ending in h hold the two-line headline (the second line is wrapped in <em>). */
-const MOOD = {
-  en: { play: "Play walkthrough", pause: "Pause walkthrough", cue: "Scroll to explore",
-    n1: "Kitchen", n2: "Daily savings", n3: "School fees", n4: "Paying", n5: "Bicycle", n1s: "Kitchen", n2s: "Savings", n3s: "Fees", n4s: "Pay", n5s: "Cycle",
-    k1h: "Maa<em>hai na.</em>", k1p: "It started with a little money tucked into a kitchen dabba.",
-    s2h: "₹100<em>at a time.</em>", s2p: "A little set aside each day. Soon there’s a habit.", lgT: "Daily savings", d1: "Monday", d2: "Tuesday", d3: "Wednesday",
-    s3h: "Fees due<em>on Friday.</em>", s3p: "Months of small savings, ready for a school day.", slipT: "School fees",
-    s4h: "A few taps<em>and it’s paid.</em>", s4p: "Take out ₹1,500 of the ₹9,000 saved. It goes straight to her own bank account.",
-    s5h: "Maa saved.<em>She rides.</em>", s5p: "Maa put aside ₹800 a month for her daughter’s school cycle. Now she rides to school on it.",
-    s6h: "Start with<em>₹100.</em>" },
-  hi: { play: "कहानी चलाएँ", pause: "कहानी रोकें", cue: "स्क्रॉल करके देखें",
-    n1: "रसोई", n2: "रोज़ की बचत", n3: "स्कूल की फ़ीस", n4: "भुगतान", n5: "साइकिल", n1s: "रसोई", n2s: "बचत", n3s: "फ़ीस", n4s: "भुगतान", n5s: "साइकिल",
-    k1h: "माँ<em>है ना।</em>", k1p: "शुरुआत रसोई के एक डिब्बे में रखे थोड़े से पैसों से हुई।",
-    s2h: "₹100<em>रोज़ के रोज़।</em>", s2p: "रोज़ थोड़ा-थोड़ा अलग रखा। जल्दी ही आदत बन जाती है।", lgT: "रोज़ की बचत", d1: "सोमवार", d2: "मंगलवार", d3: "बुधवार",
-    s3h: "शुक्रवार तक<em>फ़ीस भरनी है।</em>", s3p: "महीनों की छोटी बचत, स्कूल के दिन के लिए तैयार।", slipT: "स्कूल की फ़ीस",
-    s4h: "कुछ टैप<em>और फ़ीस जमा।</em>", s4p: "₹9,000 की बचत में से ₹1,500 निकालें। पैसे सीधे उसके अपने बैंक खाते में जाते हैं।",
-    s5h: "माँ की बचत,<em>बेटी की साइकिल।</em>", s5p: "माँ ने बेटी की स्कूल की साइकिल के लिए हर महीने ₹800 बचाए। अब वह उसी पर स्कूल जाती है।",
-    s6h: "₹100 से<em>शुरू करें।</em>" },
-};
-const STR = MOOD;
+const MB = () => RupyonLang.words(lang).moodboard; // this page's words: words/<language>.js, "moodboard"
 
-/* ---------- language: English first, remembered on this device ---------- */
-let lang = "en";
-try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
-const toggles = document.querySelectorAll(".lang-toggle button");
+/* ---------- language: the menu in the bar (lang.js), remembered on this device; the words live in words/<language>.js ---------- */
+let lang = RupyonLang.code;
 const playButton = document.querySelector(".play");
 let playback = null;
 function applyLang(l) {
-  lang = l; document.documentElement.lang = l;
-  document.querySelectorAll("[data-t]").forEach(el => { const t = STR[l][el.dataset.t]; if (t != null) el.textContent = t; });
+  lang = l;
+  document.querySelectorAll("[data-t]").forEach(el => { const t = MB()[el.dataset.t]; if (t != null) el.textContent = t; });
   RupyonSections.setLang(l);
-  document.querySelectorAll("[data-h]").forEach(el => { el.innerHTML = STR[l][el.dataset.h]; });
-  if (playback !== null) playButton.textContent = STR[l].pause;
-  toggles.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
-  try { localStorage.setItem("rupyon-lang", l); } catch (e) {}
+  document.querySelectorAll("[data-h]").forEach(el => { el.innerHTML = MB()[el.dataset.h]; });
+  if (playback !== null) playButton.textContent = MB().pause;
 }
-toggles.forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+RupyonLang.mount(document.querySelector(".lang-pick"));
+addEventListener("rupyon:lang", e => applyLang(e.detail));
 
 /* ---------- the tabletop camera (from the motion study) ---------- */
 (() => {
@@ -411,11 +400,11 @@ toggles.forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)
     if (el) return RupyonSections.goTo(hash, { push: false, instant: !smoothly });
     return false;
   };
-  function stopPlayback() { if (playback !== null) cancelAnimationFrame(playback); playback = null; playButton.textContent = STR[lang].play; }
+  function stopPlayback() { if (playback !== null) cancelAnimationFrame(playback); playback = null; playButton.textContent = MB().play; }
   playButton.addEventListener("click", () => {
     if (playback !== null) { stopPlayback(); return; }
     const from = scrollY >= range - 2 ? 0 : scrollY, t0 = performance.now(), ms = total * 4500;
-    playButton.textContent = STR[lang].pause;
+    playButton.textContent = MB().pause;
     function advance(now) { const y = Math.min(range, from + range * (now - t0) / ms); scrollTo(0, y); if (y < range) playback = requestAnimationFrame(advance); else stopPlayback(); }
     playback = requestAnimationFrame(advance);
   });
@@ -435,13 +424,13 @@ toggles.forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)
 /* the presenting harness (index.html) drives language and jumps from outside the frame */
 addEventListener("message", e => {
   const m = e.data && e.data.rupyon; if (!m) return;
-  if (m.lang && STR[m.lang]) applyLang(m.lang);
+  if (m.lang) RupyonLang.set(m.lang);
   if (m.hash) { try { history.replaceState(null, "", m.hash); } catch (err) {} goTo(m.hash, false); }
 });
 if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
 
 RupyonSections.init();
-applyLang(lang);
+RupyonLang.set(lang); applyLang(lang);
 </script>
 </body>
 </html>

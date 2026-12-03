@@ -11,20 +11,13 @@
   const DEFS = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF5E9"/><stop offset="1" stop-color="#FBE6C8"/></linearGradient><linearGradient id="pgshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1A1310" stop-opacity="0"/><stop offset="1" stop-color="#1A1310" stop-opacity=".25"/></linearGradient></defs>`;
   let CID = 0;
 
-  /* words drawn inside the scenes, in each page language. The Hindi is a draft for native review */
-  const STR = {
-    en: { autopay: "AutoPay on · Daily", withdraw: "Withdraw", withdrawAmt: "Withdraw ₹1,500", onWay: "On its way to your bank", cardTitle: "Your money, when you need it", cardSub: "It goes back to your own bank account.",
-      inName: "In your name", daily: "Daily", weekly: "Weekly", monthly: "Monthly",
-      pills: [["Daily", "UPI AutoPay", "Weekly", "From ₹100"], ["In your name", "Monthly", "8 languages", "Mutual funds"], ["Auto-save", "Back to your bank", "Daily", "24/7 help"]] },
-    hi: { autopay: "AutoPay चालू · रोज़", withdraw: "पैसे निकालें", withdrawAmt: "₹1,500 निकालें", onWay: "आपके बैंक में आ रहा है", cardTitle: "आपका पैसा, जब ज़रूरत हो", cardSub: "सीधे आपके अपने बैंक खाते में।",
-      inName: "आपके नाम पर", daily: "रोज़", weekly: "हर हफ़्ते", monthly: "हर महीने",
-      pills: [["रोज़", "UPI AutoPay", "हर हफ़्ते", "₹100 से"], ["आपके नाम पर", "हर महीने", "8 भाषाएँ", "म्यूचुअल फंड"], ["अपने आप बचत", "बैंक में वापस", "रोज़", "24/7 मदद"]] },
-  };
+  /* words drawn inside the scenes, in the page's language: words/<language>.js, "scenes" (lang.js switches them) */
   let LANG = "en";
-  const tr = k => (STR[LANG] || STR.en)[k];
+  const tr = k => window.RupyonLang ? RupyonLang.words(LANG).scenes[k] : k;
+  const FONT = "Inter, Noto Sans Devanagari, Noto Sans Bengali, Noto Sans Gujarati, Noto Sans Tamil, Noto Sans Telugu, Noto Sans Kannada, sans-serif";
 
   const num = (x, y, size, fill, t, anchor = "middle") => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Anek Latin, Inter, sans-serif" font-weight="600" font-size="${size}" fill="${fill}" style="font-variant-numeric: tabular-nums">${t}</text>`;
-  const ui = (x, y, size, fill, t, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Inter, Noto Sans Devanagari, sans-serif" font-weight="${weight}" font-size="${size}" fill="${fill}">${t}</text>`;
+  const ui = (x, y, size, fill, t, anchor = "middle", weight = 600) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${FONT}" font-weight="${weight}" font-size="${size}" fill="${fill}">${t}</text>`;
 
   /* ---------- illustration, placed by each PNG's measured pixel bounds ---------- */
   const im = (n, x, y, w, h, extra = "") => `<image href="${IMG}${n}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"${extra}/>`;
@@ -105,7 +98,7 @@
     let s = "";
     rows.forEach((r, i) => { let x = -40 + (i % 2 ? -50 : 0) - p * 50 * (i % 2 ? -1 : 1);
       r.concat(r).forEach(t => { const w = t.length * 7.2 + 26, y = 168 + i * 62;
-        s += `<rect x="${x}" y="${y}" width="${w}" height="34" rx="17" fill="#fff" stroke="#F3DFC4"/><text x="${x + w / 2}" y="${y + 22}" text-anchor="middle" font-family="Inter, Noto Sans Devanagari, sans-serif" font-size="12" font-weight="500" fill="#8A7666">${t}</text>`; x += w + 12; }); });
+        s += `<rect x="${x}" y="${y}" width="${w}" height="34" rx="17" fill="#fff" stroke="#F3DFC4"/><text x="${x + w / 2}" y="${y + 22}" text-anchor="middle" font-family="${FONT}" font-size="12" font-weight="500" fill="#8A7666">${t}</text>`; x += w + 12; }); });
     return s;
   }
   function dayTile(n, op) { return op <= 0 ? "" : `<g opacity="${op}"><rect x="256" y="78" width="70" height="80" rx="12" fill="#fff" stroke="#F3DFC4"/><path d="M256 90 a12 12 0 0 1 12 -12 h46 a12 12 0 0 1 12 12 v10 h-70 z" fill="${ORANGE}"/>${num(291, 143, 32, INK, n)}</g>`; }
@@ -227,7 +220,7 @@
   /* decode the illustrations once, so scrubbing doesn't flash */
   function preload() { FILES.forEach(n => { new Image().src = IMG + n + ".png"; }); ["sip-setup-fit", "sips", "redeem", "redeem-done", "welcome", "language"].forEach(n => { new Image().src = SHOTS + n + ".jpg"; }); const t = new Image(); t.src = TURN; }
 
-  const setLang = l => { LANG = STR[l] ? l : "en"; };
+  const setLang = l => { LANG = window.RupyonLang && RupyonLang.has(l) ? l : "en"; };
 
   window.DabbaScenes = { setLang, E, C, L, INK, ORANGE, CREAM, RED, SKIN, SKIN2, DEFS, rays, phone, header, rings, pills, tokens, cta, beats, preload };
 })();

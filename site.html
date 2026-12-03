@@ -7,7 +7,7 @@
 <link rel="icon" href="brand/rupyon-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Sans+Bengali:wght@600&family=Noto+Sans+Gujarati:wght@600&family=Noto+Sans+Tamil:wght@600&family=Noto+Sans+Telugu:wght@600&family=Noto+Sans+Kannada:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="sections.css">
 <style>
 /* Scroll prototype of the Rupyon site, round 3 (Maa hai na). Mobile first: the opener is a full-screen sticky stage under 900px,
@@ -24,7 +24,7 @@
 .copy.top { top: calc(10svh + 8px); }
 .copy.bottom { bottom: 9svh; }
 .copy .line { font: 600 28px/1.25 var(--f-head); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
-:root[lang="hi"] .copy .line { font: 600 26px/1.4 var(--f-deva); letter-spacing: 0; }
+:root:not([lang="en"]) .copy .line { font: 600 26px/1.4 var(--f-script); letter-spacing: 0; }
 .cta { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(4svh + 28px); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
 .cta.show { opacity: 1; transform: none; pointer-events: auto; }
 .cta .risk { max-width: 34ch; }
@@ -41,8 +41,8 @@
   .scene { position: relative; inset: auto; height: min(calc(100svh - 136px), 820px); aspect-ratio: 9 / 16; border-radius: 32px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(26, 19, 16, calc(.35 * (1 - var(--x)))), 0 0 0 1px color-mix(in srgb, var(--brand-100) calc((1 - var(--x)) * 100%), transparent); grid-column: 2; grid-row: 1; }
   .side { display: flex; flex-direction: column; gap: 32px; grid-column: 1; grid-row: 1; min-height: 280px; justify-content: center; }
   .copy, .copy.top, .copy.bottom, .cta { position: static; text-align: left; }
-  .copy .line, :root[lang="hi"] .copy .line { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.2; }
-  :root[lang="hi"] .copy .line { line-height: 1.35; }
+  .copy .line, :root:not([lang="en"]) .copy .line { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.2; }
+  :root:not([lang="en"]) .copy .line { line-height: 1.35; }
   .cta { align-items: flex-start; text-align: left; }
   .hint { display: flex; left: var(--gutter); align-items: flex-start; bottom: 48px; }
   .dots { display: flex; gap: 8px; position: absolute; left: var(--gutter); top: 50%; margin-top: 180px; }
@@ -66,7 +66,7 @@
 .calm .still { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .calm .still svg { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 20px; display: block; box-shadow: 0 0 0 1px var(--brand-100); }
 .calm .still .line { font: 600 17px/1.3 var(--f-head); color: var(--ink); text-align: center; text-wrap: balance; min-height: 2.6em; }
-:root[lang="hi"] .calm .still .line { font: 600 16px/1.4 var(--f-deva); }
+:root:not([lang="en"]) .calm .still .line { font: 600 16px/1.4 var(--f-script); }
 .calm .cta { position: static; opacity: 1; transform: none; pointer-events: auto; margin-top: 40px; align-items: center; text-align: center; }
 </style>
 </head>
@@ -75,7 +75,7 @@
 <nav class="nav" aria-label="Rupyon">
   <a class="logo" href="#top"><img class="wordmark" src="brand/rupyon-wordmark-orange.png" alt="Rupyon"></a>
   <div class="nav-right">
-    <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+    <div class="lang-pick"></div>
     <a class="btn sm nav-cta" href="#start" data-t="cta">Start With ₹100</a>
   </div>
 </nav>
@@ -168,6 +168,15 @@
 <!-- sections:end -->
 
 <script>window.DABBA_ASSETS = "assets/dabba/"; window.TURN_MARK = "brand/rupyon-mark.png";</script>
+<script src="lang.js"></script>
+<script src="words/en.js"></script>
+<script src="words/hi.js"></script>
+<script src="words/mr.js"></script>
+<script src="words/gu.js"></script>
+<script src="words/ta.js"></script>
+<script src="words/te.js"></script>
+<script src="words/kn.js"></script>
+<script src="words/bn.js"></script>
 <script src="dabba-scenes.js"></script>
 <script src="variant.js"></script>
 <script src="sections.js"></script>
@@ -176,14 +185,16 @@ const { C, E, CREAM, DEFS, beats, setLang } = DabbaScenes;
 
 /* the seven beats; w is each beat's share of the scroll */
 const BEATS = [
-  { w: 1.9, line: { en: "Saving starts at ₹100.", hi: "बचत शुरू, सिर्फ़ ₹100 से।" }, pos: "bottom" },
+  { w: 1.9, line: true, pos: "bottom" },
   { w: 2 },
   { w: 2 },
-  { w: 2.2, line: { en: "₹9,000 saved in 90 days.", hi: "90 दिन में ₹9,000 जमा।" }, pos: "top" },
-  { w: 1.7, bg: "#FFFFFF", line: { en: "Fees due on Friday.", hi: "शुक्रवार तक फ़ीस भरनी है।" }, pos: "top" },
-  { w: 2.2, line: { en: "Saved for months. Ready today.", hi: "महीनों की बचत, आज काम आई।" }, pos: "top" },
-  { w: 1.4, line: { en: "Maa’s got it.", hi: "माँ है ना।" }, pos: "top", cta: true },
+  { w: 2.2, line: true, pos: "top" },
+  { w: 1.7, bg: "#FFFFFF", line: true, pos: "top" },
+  { w: 2.2, line: true, pos: "top" },
+  { w: 1.4, line: true, pos: "top", cta: true },
 ].map((b, i) => ({ ...b, draw: beats[i] }));
+/* a beat's line, in the page's language: words/<language>.js, "site" (one per beat that has a line) */
+const lineOf = i => RupyonLang.words(lang).site.beats[BEATS.slice(0, i).filter(b => b.line).length];
 
 /* ---------- scroll wiring ---------- */
 const svg = document.getElementById("scene"), opener = document.getElementById("opener"), copy = document.getElementById("copy"), lineEl = document.getElementById("line"),
@@ -198,7 +209,7 @@ const REST = [0.75, 0.75, 0.75, 0.75, 0.75, 0.97, 0.7];
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function still() {
   document.documentElement.classList.add("calm");
-  document.getElementById("stack").innerHTML = BEATS.map((b, k) => `<figure class="still"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${b.line ? b.line[lang] : "Rupyon story"}" style="background:${b.bg || CREAM}">${DEFS}<rect x="-400" y="-400" width="1160" height="1440" fill="${b.bg || "url(#sky)"}"/>${b.draw(REST[k])}</svg><p class="line">${b.line ? b.line[lang] : ""}</p></figure>`).join("");
+  document.getElementById("stack").innerHTML = BEATS.map((b, k) => `<figure class="still"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${b.line ? lineOf(k) : "Rupyon story"}" style="background:${b.bg || CREAM}">${DEFS}<rect x="-400" y="-400" width="1160" height="1440" fill="${b.bg || "url(#sky)"}"/>${b.draw(REST[k])}</svg><p class="line">${b.line ? lineOf(k) : ""}</p></figure>`).join("");
   ctaEl.classList.add("show");
 }
 const EXIT_FROM = 0.75, easeIn = t => t * t * t; // the last beat leaves over its final quarter: ease-in, because it is leaving
@@ -224,7 +235,7 @@ function draw() {
   if (i !== cur) {
     cur = i; copy.classList.remove("show");
     [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
-    if (b.line) { lineEl.textContent = b.line[lang]; copy.className = "copy " + (b.pos || "top"); void copy.offsetWidth; copy.classList.add("show"); }
+    if (b.line) { lineEl.textContent = lineOf(i); copy.className = "copy " + (b.pos || "top"); void copy.offsetWidth; copy.classList.add("show"); }
   }
   ctaEl.classList.toggle("show", !!b.cta && p > 0.15);
   rail.style.width = (g * 100).toFixed(2) + "%"; railbox.classList.toggle("gone", g > 0.985);
@@ -243,23 +254,20 @@ function jump() {
 addEventListener("hashchange", () => { jump(); queue(); });
 
 
-/* ---------- language switch: English first, remembered on this device (the section words live in sections.js) ---------- */
-let lang = "en";
-try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
-const toggles = document.querySelectorAll(".lang-toggle button");
+/* ---------- language: the menu in the bar (lang.js), remembered on this device; the words live in words/<language>.js ---------- */
+let lang = RupyonLang.code;
 function applyLang(l) {
-  lang = l; document.documentElement.lang = l; setLang(l);
+  lang = l; setLang(l);
   RupyonSections.setLang(l);
-  toggles.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   cur = -1; draw();
-  try { localStorage.setItem("rupyon-lang", l); } catch (e) {}
 }
-toggles.forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+RupyonLang.mount(document.querySelector(".lang-pick"));
+addEventListener("rupyon:lang", e => applyLang(e.detail));
 
 /* the presenting harness (preview.html) drives language and jumps from outside the frame */
 addEventListener("message", e => {
   const m = e.data && e.data.rupyon; if (!m) return;
-  if (m.lang === "en" || m.lang === "hi") applyLang(m.lang);
+  if (m.lang) RupyonLang.set(m.lang);
   if (m.hash) { if (RupyonSections.has(m.hash)) RupyonSections.goTo(m.hash, { push: false }); else if (location.hash === m.hash) { jump(); queue(); } else location.hash = m.hash; }
 });
 if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
@@ -268,7 +276,7 @@ if (parent !== window) parent.postMessage({ rupyonReady: true }, "*");
 
 DabbaScenes.preload();
 RupyonSections.init();
-jump(); applyLang(lang);
+RupyonLang.set(lang); jump(); applyLang(lang);
 </script>
 </body>
 </html>

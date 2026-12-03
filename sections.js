@@ -2,63 +2,42 @@
    A page calls RupyonSections.init({ fan, moments }) once (moments: "goals" swaps the story cards for the goal cards, goals.html), then RupyonSections.setLang(l) whenever it changes language, and RupyonSections.goTo(hash) for hash jumps. */
 window.RupyonSections = (() => {
 let lang = "en";
-/* ---------- words, in English and Hindi. The Hindi is a draft for native review ---------- */
-const RISK = { en: "Mutual fund investments are subject to market risks. Read all scheme related documents carefully.", hi: "म्यूचुअल फंड निवेश बाज़ार जोखिमों के अधीन हैं। योजना से जुड़े सभी दस्तावेज़ ध्यान से पढ़ें।" };
-const STR = {
-  en: { cta: "Start With ₹100", risk: RISK.en, support: "Support 24/7",
-    mLabel: "Maa hai na", mTitle: "Money ready when it’s needed.", mSub: "Money she put aside days and months ago, there when the family needs it.",
-    rLabel: "Your rhythm", rTitle: "Save the way you earn.", rSub: "Daily, weekly or monthly, from ₹100. See what it adds up to.", daily: "Daily", weekly: "Weekly", monthly: "Monthly", cHow: "How often", cAmt: "Amount each time", cDur: "For how long", cOut: "You’ll have put aside", cFine: "This counts only what you put in. The value of mutual funds can go up or down.", rNote: "Set it once with your UPI PIN. UPI AutoPay does the rest.",
-    yLabel: "Your money stays yours", yTitle: "How are your funds protected?", pCard: "Card",
-    p1: "SEBI regulated", p1b: "Every fund on Rupyon follows the rules SEBI sets for mutual funds in India.", p2: "We never hold your money", p2b: "A separate SEBI-registered custodian holds it. Not Rupyon, not the fund house.", p3: "The units are in your name", p3b: "Linked to your PAN and recorded with the registrar, not with us.", p4: "Take out your money whenever you want", p4b: "No lock-in. Pause, reduce or stop whenever you want.",
-    lLabel: "Your language", lTitle: "In your own language.", lSub: "Hard words turn simple, in eight languages.",
-    sTitle: "Start with ₹100.", sSub: "Set it once, and it saves on its own." },
-  hi: { cta: "₹100 से शुरू करें", risk: RISK.hi, support: "सहायता 24/7",
-    mLabel: "माँ है ना", mTitle: "जब ज़रूरत हो, पैसा तैयार।", mSub: "दिनों और महीनों पहले बचाया पैसा, परिवार की ज़रूरत पर हाज़िर।",
-    rLabel: "आपकी रफ़्तार", rTitle: "जैसी कमाई, वैसी बचत।", rSub: "रोज़, हर हफ़्ते या हर महीने, ₹100 से। देखिए कितना जुड़ता है।", daily: "रोज़", weekly: "हर हफ़्ते", monthly: "हर महीने", cHow: "कितनी बार", cAmt: "हर बार कितना", cDur: "कितने समय तक", cOut: "आपकी कुल जमा", cFine: "यह सिर्फ़ आपकी जमा की गई रकम है। म्यूचुअल फंड की वैल्यू घट-बढ़ सकती है।", rNote: "एक बार UPI PIN से सेट करें। बाकी UPI AutoPay कर देगा।",
-    yLabel: "पैसा आपका ही रहता है", yTitle: "आपके फंड कैसे सुरक्षित हैं?", pCard: "कार्ड",
-    p1: "SEBI से नियंत्रित", p1b: "यहाँ हर फंड उन नियमों पर चलता है जो SEBI भारत में म्यूचुअल फंड के लिए तय करता है।", p2: "हम आपका पैसा कभी अपने पास नहीं रखते", p2b: "इसे SEBI में पंजीकृत एक अलग कस्टोडियन रखता है। न Rupyon, न फंड हाउस।", p3: "यूनिट आपके नाम पर हैं", p3b: "आपके PAN से जुड़ी हैं और रजिस्ट्रार के पास दर्ज हैं, हमारे पास नहीं।", p4: "जब चाहें अपना पैसा निकालें", p4b: "कोई लॉक-इन नहीं। जब चाहें रोकें, घटाएँ या बंद करें।",
-    lLabel: "आपकी भाषा", lTitle: "अपनी भाषा में।", lSub: "मुश्किल शब्द आसान, आठ भाषाओं में।",
-    sTitle: "₹100 से शुरू करें।", sSub: "एक बार सेट करें, बचत अपने आप होगी।" },
-};
+/* ---------- words: every word is in words/<language>.js (lang.js loads and switches them); here are only the figures ---------- */
+const T = () => RupyonLang.words(lang);
 const MOMENTS = [
-  { who: "maa", art: "need-school-bag", amt: 3000, per: 100, unit: "day", n: 30, title: { en: "School fees", hi: "स्कूल की फ़ीस" }, due: { en: "Due Friday", hi: "शुक्रवार तक" }, line: { en: "No borrowing and no asking anyone.", hi: "न उधार, न किसी से माँगना।" } },
-  { who: "maa", art: "need-gas-cylinder", amt: 900, per: 300, unit: "week", n: 3, title: { en: "Gas cylinder", hi: "गैस सिलेंडर" }, due: { en: "Ran out today", hi: "आज ख़त्म हुआ" }, line: { en: "Empty cylinder, and no worry.", hi: "सिलेंडर ख़त्म, पर कोई फ़िक्र नहीं।" } },
-  { who: "bahu", art: "need-medicine", amt: 1500, per: 500, unit: "month", n: 3, title: { en: "Papa ji’s medicines", hi: "पापा जी की दवाइयाँ" }, due: { en: "This week", hi: "इसी हफ़्ते" }, line: { en: "Bought without asking anyone.", hi: "बिना किसी से कहे ख़रीदीं।" } },
-  { who: "maa", art: "need-festive-clothes", amt: 2400, per: 100, unit: "day", n: 24, title: { en: "Diwali clothes", hi: "दिवाली के कपड़े" }, due: { en: "Before Diwali", hi: "दिवाली से पहले" }, line: { en: "New clothes for the whole house.", hi: "पूरे घर के लिए नए कपड़े।" } },
-  { who: "maa", art: "need-bicycle", amt: 4800, per: 800, unit: "month", n: 6, title: { en: "A cycle for school", hi: "स्कूल की साइकिल" }, due: { en: "New term", hi: "नया सत्र" }, line: { en: "No more long walk to school.", hi: "अब स्कूल तक पैदल नहीं।" } },
-  { who: "self", art: "need-sewing-machine", amt: 6000, per: 1000, unit: "month", n: 6, title: { en: "A sewing machine", hi: "सिलाई मशीन" }, due: { en: "For herself", hi: "अपने लिए" }, line: { en: "Her own work on her own machine.", hi: "अपना काम, अपनी मशीन।" } },
+  { who: "maa", art: "need-school-bag", amt: 3000, per: 100, unit: "day", n: 30 },
+  { who: "maa", art: "need-gas-cylinder", amt: 900, per: 300, unit: "week", n: 3 },
+  { who: "bahu", art: "need-medicine", amt: 1500, per: 500, unit: "month", n: 3 },
+  { who: "maa", art: "need-festive-clothes", amt: 2400, per: 100, unit: "day", n: 24 },
+  { who: "maa", art: "need-bicycle", amt: 4800, per: 800, unit: "month", n: 6 },
+  { who: "self", art: "need-sewing-machine", amt: 6000, per: 1000, unit: "month", n: 6 },
 ];
 /* the goals, as the app has them (Rupyon-UI src/mocks/explore.ts: price today and years), planned by its goal maths (src/app/goals/plan/goal-maths.ts):
    prices rise 6% a year, then the cost later is divided over the days left, plain saving with no returns. Planned from Nov 2026.
-   Smallest to biggest, so the row of cards climbs. */
+   Smallest to biggest, so the row of cards climbs. Their words, and every other word on goals.html, are in words/goals.js */
 const GOALS = [
-  { id: "emergency", wash: "#CEE1FD", ink: "#175CD3", amt: 64000, day: 180, years: 1, by: { en: "Nov 2027", hi: "नवंबर 2027" }, title: { en: "Backup fund", hi: "बैकअप फंड" }, line: { en: "So a bad month never turns into a bad year.", hi: "ताकि एक बुरा महीना, बुरा साल न बने।" } },
-  { id: "bike", wash: "#D3F9E4", ink: "#087443", amt: 102000, day: 145, years: 2, by: { en: "Nov 2028", hi: "नवंबर 2028" }, title: { en: "New vehicle", hi: "नई गाड़ी" }, line: { en: "That first ride together, on wheels that are yours.", hi: "पहली सवारी साथ में, अपनी गाड़ी पर।" } },
-  { id: "education", wash: "#D6DDFD", ink: "#3538CD", amt: 201000, day: 115, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Child’s education", hi: "बच्चों की पढ़ाई" }, line: { en: "For the day they walk out of college into their own life.", hi: "उस दिन के लिए, जब वे कॉलेज से अपनी ज़िंदगी में कदम रखें।" } },
-  { id: "wedding", wash: "#FCE2EF", ink: "#C11574", amt: 358000, day: 335, years: 3, by: { en: "Nov 2029", hi: "नवंबर 2029" }, title: { en: "Family wedding", hi: "परिवार में शादी" }, line: { en: "The wedding you’ve pictured since they were little.", hi: "वह शादी, जिसका सपना बचपन से देखा।" } },
-  { id: "home", wash: "#D5F0FE", ink: "#026AA2", amt: 670000, day: 375, years: 5, by: { en: "Nov 2031", hi: "नवंबर 2031" }, title: { en: "Own home", hi: "अपना घर" }, line: { en: "The day you open your own front door, together.", hi: "वह दिन, जब आप साथ मिलकर अपना दरवाज़ा खोलें।" } },
+  { id: "emergency", wash: "#CEE1FD", ink: "#175CD3", amt: 64000, day: 180, years: 1, by: "2027-11" },
+  { id: "bike", wash: "#D3F9E4", ink: "#087443", amt: 102000, day: 145, years: 2, by: "2028-11" },
+  { id: "education", wash: "#D6DDFD", ink: "#3538CD", amt: 201000, day: 115, years: 5, by: "2031-11" },
+  { id: "wedding", wash: "#FCE2EF", ink: "#C11574", amt: 358000, day: 335, years: 3, by: "2029-11" },
+  { id: "home", wash: "#D5F0FE", ink: "#026AA2", amt: 670000, day: 375, years: 5, by: "2031-11" },
 ];
-/* the #moments words on goals.html: one heading for both states (so nothing jumps on a switch), the toggle, and a line under it that
-   changes with the state; the goals line carries the honest part (prices rising, market risk on longer goals). The Hindi is a draft */
-const GSTR = {
-  en: { mLabel: "Small today, big tomorrow", mTitle: "Money ready for every kind of day.", mSub: "From a sudden bill to a big dream, Rupyon shows what to put aside. Every amount here is only what you put in.",
-    tabs: { goals: "Big goals", everyday: "Everyday" }, tabAria: "Choose what to save for",
-    bridge: { goals: "Same habit, same AutoPay, a bigger amount. These allow for prices rising 6% a year, and longer goals use funds that carry market risk.", everyday: "One habit: start with ₹100 a day, set once with UPI AutoPay." },
-    by: "by", years: ["year", "years"], put: d => `Put aside <b>${d}</b> a day`, putU: (d, u) => `Put aside <b>${d}</b> ${u}`, pause: "Pause the cards", play: "Play the cards" },
-  hi: { mLabel: "आज थोड़ा, कल बड़ा", mTitle: "हर तरह के दिन के लिए, पैसा तैयार।", mSub: "अचानक आए बिल से बड़े सपने तक, Rupyon बताता है कितना अलग रखना है। यहाँ हर रकम सिर्फ़ आपकी जमा है।",
-    tabs: { goals: "बड़े सपने", everyday: "रोज़मर्रा" }, tabAria: "किसके लिए बचाना है, चुनिए",
-    bridge: { goals: "वही आदत, वही AutoPay, बस रकम बड़ी। इनमें हर साल 6% महँगाई जोड़ी गई है, और लंबे लक्ष्यों के फंड में बाज़ार का जोखिम होता है।", everyday: "एक आदत: रोज़ ₹100 से शुरू, UPI AutoPay से बस एक बार सेट करें।" },
-    by: "तक", years: ["साल", "साल"], put: d => `रोज़ <b>${d}</b> अलग रखें`, putU: (d, u) => `${u} <b>${d}</b> अलग रखें`, pause: "कार्ड रोकें", play: "कार्ड चलाएँ" },
-};
-/* the everyday state: the story cards, minus the cycle (a planned buy, not a surprise); school fees match the hero's ₹1,500 exactly */
-const EVERYDAY = ["need-school-bag", "need-gas-cylinder", "need-medicine", "need-festive-clothes", "need-sewing-machine"].map(a => ({ ...MOMENTS.find(m => m.art === a) }));
-Object.assign(EVERYDAY[0], { amt: 1500, n: 15, line: { en: "No borrowing, no asking.", hi: "न उधार, न किसी से माँगना।" } });
-Object.assign(EVERYDAY[1], { line: { en: "Ran out today. Money already set aside.", hi: "आज ख़त्म हुआ, पैसे पहले से अलग हैं।" } });
-const WHO = { en: { maa: "Maa", bahu: "Bahu", self: "Herself" }, hi: { maa: "माँ", bahu: "बहू", self: "अपने लिए" } };
-const UNIT = { en: { day: ["a day", "days"], week: ["a week", "weeks"], month: ["a month", "months"] }, hi: { day: ["रोज़", "दिन"], week: ["हर हफ़्ते", "हफ़्ते"], month: ["हर महीने", "महीने"] } };
-const MSTR = { en: { rdy: "ready", bank: "Goes to her own bank account" }, hi: { rdy: "तैयार", bank: "सीधे अपने बैंक खाते में" } };
+/* the everyday state: the story's needs, minus the cycle (a planned buy, not a surprise); school fees match the hero's ₹1,500 exactly */
+const EVERYDAY = [
+  { art: "need-school-bag", amt: 1500, per: 100, unit: "day", n: 15 },
+  { art: "need-gas-cylinder", amt: 900, per: 300, unit: "week", n: 3 },
+  { art: "need-medicine", amt: 1500, per: 500, unit: "month", n: 3 },
+  { art: "need-festive-clothes", amt: 2400, per: 100, unit: "day", n: 24 },
+  { art: "need-sewing-machine", amt: 6000, per: 1000, unit: "month", n: 6 },
+];
+/* goals.html's words are T().goals: whole sentences with {placeholders}, plurals and dates from lang.js, so no sentence is built from pieces here */
+const { fill, count, month, percent } = RupyonLang;
+const RATE = 0.06; // prices rise 6% a year, as goal-maths.ts has it
+/* on goals.html the #moments heading is the goals section's own */
+const GKEY = { mLabel: "label", mTitle: "title", mSub: "sub" };
+const nameOf = (m, i) => goalsMode ? (m.id ? T().goals.goals[m.id] : T().goals.needs[m.art]).label : T().sections.moments[i].title;
 const rupee = n => "₹" + n.toLocaleString("en-IN");
-function buildText(m, l) { const u = UNIT[l][m.unit]; return l === "hi" ? `${u[0]} ${rupee(m.per)}, ${m.n} ${u[1]} तक` : `${rupee(m.per)} ${u[0]} for ${m.n} ${u[1]}`; }
+const buildText = m => count(T().sections.build[m.unit], m.n, { amount: rupee(m.per) });
 const ART = "assets/dabba/";
 const BANK_ICON = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 7l7-4 7 4M3.5 7.5v5M7 7.5v5M11 7.5v5M14.5 7.5v5M2 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const $ = id => document.getElementById(id);
@@ -83,48 +62,77 @@ function rv(els, done) {
 
 /* ---------- moments: a snap row on a phone and a grid on desktop; kiwi.html asks for the fan ---------- */
 function momentCard(m, i, attrs) {
-  const b = buildText(m, lang);
-  return `<article class="moment"${attrs || ""} data-i="${i}"><div class="art"><span class="who ${m.who === "maa" ? "" : m.who}">${WHO[lang][m.who]}</span><span class="due">${m.due[lang]}</span><img src="${ART}${m.art}.png" alt="" loading="lazy" width="512" height="512"></div>
-    <div class="mbody"><h3 class="mtitle">${m.title[lang]}</h3><p class="mline">${m.line[lang]}</p>
-    <div class="mamt"><span class="amt">${rupee(m.amt)}</span><span class="rdy">${MSTR[lang].rdy}</span></div>
+  const w = T().sections, mw = w.moments[i], b = buildText(m);
+  return `<article class="moment"${attrs || ""} data-i="${i}"><div class="art"><span class="who ${m.who === "maa" ? "" : m.who}">${w.who[m.who]}</span><span class="due">${mw.due}</span><img src="${ART}${m.art}.png" alt="" loading="lazy" width="512" height="512"></div>
+    <div class="mbody"><h3 class="mtitle">${mw.title}</h3><p class="mline">${mw.line}</p>
+    <div class="mamt"><span class="amt">${rupee(m.amt)}</span><span class="rdy">${w.ready}</span></div>
     <div class="bar" role="img" aria-label="${b}">${Array.from({ length: m.n }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div><p class="build">${b}</p></div>
-    <p class="bank">${BANK_ICON}${MSTR[lang].bank}</p></article>`;
+    <p class="bank">${BANK_ICON}${w.bank}</p></article>`;
 }
-/* a goal card: the app's arch-tile scene on the goal's own wash, what it costs then, how long it takes (on a five-year scale, so the cards
-   compare at a glance) and what it takes a day. Its parts are the card's direct children, so the row lines them up across cards (sections.css);
-   the row drifts sideways on its own (goalLanes below) */
+/* a goal card, moment first: the app's arch-tile scene on the goal's own wash, a moment from her life as the headline, then the goal's
+   name, what it costs then and by when, how long it takes (on a five-year scale, so the cards compare at a glance) and what it takes a
+   day. Its parts are the card's direct children, so the row lines them up across cards (sections.css); the row drifts sideways on its
+   own (goalLanes below) */
 const HORIZON = 5;
 function goalCard(g, i, attrs = "") {
-  const w = GSTR[lang], yrs = `${g.years} ${w.years[g.years === 1 ? 0 : 1]}`;
-  const by = lang === "hi" ? `${g.by.hi} ${w.by}` : `${w.by} ${g.by.en}`;
+  const w = T().goals, t = w.tpl, gw = w.goals[g.id], yrs = count(t.years, g.years);
   return `<article class="moment goal"${attrs || ""} data-i="${i}" style="--wash:${g.wash};--goal:${g.ink}"><div class="art"><img src="assets/goals/goal-${g.id}.webp" alt="" loading="lazy" width="456" height="600"></div>
-    <h3 class="mtitle">${g.title[lang]}</h3><p class="mline">${g.line[lang]}</p>
-    <p class="mamt"><span class="amt">${rupee(g.amt)}</span><span class="rdy">${by}</span></p>
+    <h3 class="mtitle">${gw.moment}</h3><p class="mline">${gw.label}</p>
+    <p class="mamt"><span class="amt">${rupee(g.amt)}</span><span class="rdy">${fill(t.by, { date: month(g.by) })}</span></p>
     <div class="hz"><span class="hzbar" role="img" aria-label="${yrs}">${Array.from({ length: HORIZON }, (_, j) => `<i class="${j < g.years ? "on" : ""}" style="--j:${j}"></i>`).join("")}</span><span class="hzt">${yrs}</span></div>
-    <p class="put">${w.put(rupee(g.day))}</p></article>`;
+    <p class="put">${fill(t.per.day, { amount: rupee(g.day) })}</p></article>`;
 }
-/* the goals drift sideways on their own, a slow constant crawl to the left (CSS, off the main thread), in one row that runs edge to edge.
-   The row holds its cards twice, the copy hidden from screen readers, so it loops without a seam. Hover, touch or focus pause it, as
-   does the pause button, and it stops off-screen. Under reduced motion it stands still and scrolls by hand */
-let lanePaused = false;
-const PLAY_ICON = '<path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/>', PAUSE_ICON = '<path d="M4 2.5h2v9H4zM8 2.5h2v9H8z" fill="currentColor"/>';
+/* the goal row: a carousel that runs edge to edge, the card being shown in the middle, lifted and in its goal's colour (sections.css),
+   the rest resting a step back. Every 3.6s it glides to the next card (smooth scroll, snapped to card centres). It holds three copies
+   of the set, the outer two hidden from screen readers; when it comes to rest on a copy it jumps, unseen, to the same card in the middle
+   set, so it runs on without an end either way. It waits while it is hovered, touched or focused, off screen or in a hidden tab, and for
+   6s after someone moves it by hand (a swipe, the wheel, the arrow keys). Under reduced motion nothing moves on its own */
+const GLIDE_EVERY = 3600, GLIDE_REST = 6000;
+let glideK = 0, gliding = false, lastHand = 0, laneOff = true, laneHeld = false, glideTimer = 0;
 function goalLanes() {
-  const w = GSTR[lang];
-  const set = LIST.map((g, i) => card(g, i)).join(""), copy = LIST.map((g, i) => card(g, i, ' aria-hidden="true" inert')).join("");
-  return `<div class="lane"><div class="track" style="--dur:${LIST.length * 10.4}s">${set}${copy}</div></div>`
-    + `<button type="button" class="lane-pause" aria-pressed="${lanePaused}" aria-label="${lanePaused ? w.play : w.pause}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${lanePaused ? PLAY_ICON : PAUSE_ICON}</svg></button>`;
+  const set = a => LIST.map((g, i) => card(g, i, a)).join(""), hid = ' aria-hidden="true" inert';
+  return `<div class="lane"><div class="track">${set(hid)}${set("")}${set(hid)}</div></div>`;
+}
+const laneOf = () => $("moment-list").querySelector(".lane"), laneCards = () => [...$("moment-list").querySelectorAll(".track > .moment")];
+const centreOf = (c, l) => c.offsetLeft + c.offsetWidth / 2 - l.clientWidth / 2;
+function markGlide(k) { glideK = k; laneCards().forEach((c, i) => c.classList.toggle("on", i === k)); }
+function nearestGlide() {
+  const l = laneOf(), mid = l.scrollLeft + l.clientWidth / 2; let k = 0, d = Infinity;
+  laneCards().forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; k = i; } });
+  return k;
+}
+function glideTo(k, smooth) {
+  const l = laneOf(), c = laneCards()[k]; if (!l || !c) return;
+  markGlide(k); gliding = smooth && !reduce.matches;
+  l.scrollTo({ left: centreOf(c, l), behavior: gliding ? "smooth" : "instant" });
+}
+/* where the row has come to rest: the card nearest the middle, moved into the middle set */
+function settleGlide() {
+  const l = laneOf(), cs = laneCards(), n = LIST.length; if (!l || !cs.length) return;
+  let k = nearestGlide();
+  if (k < n || k >= 2 * n) { const j = k < n ? k + n : k - n; l.scrollLeft += cs[j].offsetLeft - cs[k].offsetLeft; k = j; }
+  gliding = false; markGlide(k);
+}
+const placeGlide = () => glideTo(LIST.length + (glideK % LIST.length), false);
+const fine = matchMedia("(hover: hover) and (pointer: fine)");
+function glideTick() {
+  clearTimeout(glideTimer); glideTimer = setTimeout(glideTick, GLIDE_EVERY);
+  const list = $("moment-list"); if (!list || !laneOf()) return;
+  const wait = reduce.matches || laneOff || laneHeld || document.hidden || Date.now() - lastHand < GLIDE_REST || list.classList.contains("swap")
+    || list.matches(":focus-within") || (fine.matches && list.matches(":hover"));
+  if (!wait) glideTo(glideK + 1, true);
 }
 /* an everyday card on goals.html: the goal card's anatomy, so the two states are one family, in the brand's orange (goals wear their own
-   colours): the need's art, title and line, the amount and when it is due, one mark per payment it took, and the ask */
+   colours): the need's art, the moment, its name, the amount and when it is due, one mark per payment it took, and the ask */
 function everydayCard(m, i, attrs = "") {
-  const w = GSTR[lang], u = UNIT[lang][m.unit], took = `${m.n} ${u[1]}`;
+  const w = T().goals, t = w.tpl, nw = w.needs[m.art], took = count(t.times[m.unit], m.n);
   return `<article class="moment goal everyday"${attrs} data-i="${i}" style="--wash:var(--brand-100);--goal:var(--brand-700)"><div class="art"><img src="${ART}${m.art}.png" alt="" loading="lazy" width="512" height="512"></div>
-    <h3 class="mtitle">${m.title[lang]}</h3><p class="mline">${m.line[lang]}</p>
-    <p class="mamt"><span class="amt">${rupee(m.amt)}</span><span class="rdy">${m.due[lang]}</span></p>
+    <h3 class="mtitle">${nw.moment}</h3><p class="mline">${nw.label}</p>
+    <p class="mamt"><span class="amt">${rupee(m.amt)}</span><span class="rdy">${nw.when}</span></p>
     <div class="hz"><span class="hzbar" role="img" aria-label="${took}">${Array.from({ length: m.n }, () => '<i class="on"></i>').join("")}</span><span class="hzt">${took}</span></div>
-    <p class="put">${w.putU(rupee(m.per), u[0])}</p></article>`;
+    <p class="put">${fill(t.per[m.unit], { amount: rupee(m.per) })}</p></article>`;
 }
-let gTab = "goals";
+let gTab = "everyday"; // everyday needs first, then the bigger goals: the page climbs
 const card = (m, i, attrs) => !goalsMode ? momentCard(m, i, attrs) : gTab === "goals" ? goalCard(m, i, attrs) : everydayCard(m, i, attrs);
 let active = 0, auto = 0, wired = false;
 const cardsOf = () => [...$("moment-list").children];
@@ -156,45 +164,54 @@ function restart() { clearInterval(auto); if (fan && !reduce.matches && $("momen
 function renderMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list) return;
   list.innerHTML = goalsMode ? goalLanes() : LIST.map((m, i) => card(m, i, fan ? ' tabindex="0"' : "")).join("");
-  dots.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-label="${m.title[lang]}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
+  dots.innerHTML = LIST.map((m, i) => `<button type="button" data-i="${i}" aria-label="${nameOf(m, i)}"${fan ? "" : ' tabindex="-1"'}><i></i></button>`).join("");
   dots.toggleAttribute("aria-hidden", !fan); if (!fan) dots.setAttribute("aria-hidden", "true");
   if (fan) layoutFan();
   else { active = nearestCard(); markDots(); }
-  if (goalsMode) { list.classList.toggle("paused", lanePaused); rv(list.querySelectorAll(".lane"), momentsShown); labelToggle(); }
+  if (goalsMode) { placeGlide(); rv(list.querySelectorAll(".lane"), momentsShown); labelToggle(); }
   else if (!fan) rv(list.children, momentsShown);
 }
 /* the toggle's words and state (it is built in wireMoments); t is the state being shown, which leads gTab by a beat while the row swaps */
 function labelToggle(t = gTab) {
-  const box = document.querySelector(".mtoggle"); if (!box) return; const w = GSTR[lang];
+  const box = document.querySelector(".mtoggle"); if (!box) return; const w = T().goals.sec;
   box.querySelector(".mtabs").setAttribute("aria-label", w.tabAria); box.dataset.on = t;
   box.querySelectorAll("[role=tab]").forEach(b => { const on = b.dataset.tab === t; b.textContent = w.tabs[b.dataset.tab]; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
-  $("mbridge").textContent = w.bridge[t]; $("moment-list").setAttribute("aria-labelledby", "mtab-" + t);
+  $("mbridge").textContent = fill(w.bridge[t], { rate: percent(RATE) }); $("moment-list").setAttribute("aria-labelledby", "mtab-" + t);
 }
 function wireMoments() {
   const list = $("moment-list"), dots = $("mdots"); if (!list || wired) return; wired = true;
   if (goalsMode) {
-    list.removeAttribute("tabindex");
-    /* pause freezes the lanes where they are: only the class and the button change, the cards are not redrawn */
-    list.addEventListener("click", e => { const b = e.target.closest(".lane-pause"); if (!b) return; lanePaused = !lanePaused;
-      list.classList.toggle("paused", lanePaused); b.setAttribute("aria-pressed", String(lanePaused)); b.setAttribute("aria-label", lanePaused ? GSTR[lang].play : GSTR[lang].pause);
-      b.querySelector("svg").innerHTML = lanePaused ? PLAY_ICON : PAUSE_ICON; });
-    const hold = v => () => list.classList.toggle("held", v);
-    list.addEventListener("touchstart", hold(true), { passive: true }); list.addEventListener("touchend", hold(false)); list.addEventListener("touchcancel", hold(false));
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => list.classList.toggle("off", !es[es.length - 1].isIntersecting)).observe(list);
+    /* the row is the tab panel: it takes focus (which holds it still) and its arrow keys step through the cards */
+    list.tabIndex = 0;
+    list.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || e.target !== list) return;
+      e.preventDefault(); lastHand = Date.now(); glideTo(glideK + d, true); });
+    /* a hand on the row: it waits; the highlight follows the card nearest the middle as it moves, and it settles 140ms after it stops */
+    const hand = () => { lastHand = Date.now(); };
+    list.addEventListener("pointerdown", hand); list.addEventListener("wheel", hand, { passive: true });
+    list.addEventListener("touchstart", () => { laneHeld = true; hand(); }, { passive: true });
+    for (const t of ["touchend", "touchcancel"]) list.addEventListener(t, () => { laneHeld = false; hand(); });
+    let settleT = 0, markF = 0;
+    list.addEventListener("scroll", () => {
+      clearTimeout(settleT); settleT = setTimeout(settleGlide, 140);
+      if (!gliding && !markF) markF = requestAnimationFrame(() => { markF = 0; if (laneOf()) markGlide(nearestGlide()); });
+    }, true);
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { laneOff = !es[es.length - 1].isIntersecting; }, { threshold: .35 }).observe(list);
+    else laneOff = false;
+    glideTimer = setTimeout(glideTick, GLIDE_EVERY);
     /* the row runs to the section's edges: how far its column sits from each edge (the section's padding is not even), for sections.css */
     const sec = $("moments"), bleed = () => { const a = sec.getBoundingClientRect(), b = list.parentElement.getBoundingClientRect();
-      list.style.setProperty("--bl", Math.round(b.left - a.left) + "px"); list.style.setProperty("--br", Math.round(a.right - b.right) + "px"); };
+      list.style.setProperty("--bl", Math.round(b.left - a.left) + "px"); list.style.setProperty("--br", Math.round(a.right - b.right) + "px"); if (laneOf()) placeGlide(); };
     bleed(); if ("ResizeObserver" in window) new ResizeObserver(bleed).observe(sec);
-    /* the toggle, Big goals | Everyday, between the heading and the row: a tablist whose panel is the row. Arrows, Home and End move and
+    /* the toggle, Everyday needs | Life goals, between the heading and the row: a tablist whose panel is the row. Arrows, Home and End move and
        switch at once. A switch fades the row out (160ms), swaps the cards, and fades the new set in from its first card (300ms); only the
        latest of quick switches lands. Under reduced motion it swaps at once */
     const box = document.createElement("div"); box.className = "mtoggle";
-    box.innerHTML = `<div class="mtabs" role="tablist"><span class="mthumb" aria-hidden="true"></span>${["goals", "everyday"].map(t => `<button type="button" role="tab" id="mtab-${t}" data-tab="${t}" aria-controls="moment-list"></button>`).join("")}</div><p class="mbridge" id="mbridge"></p>`;
+    box.innerHTML = `<div class="mtabs" role="tablist"><span class="mthumb" aria-hidden="true"></span>${["everyday", "goals"].map(t => `<button type="button" role="tab" id="mtab-${t}" data-tab="${t}" aria-controls="moment-list"></button>`).join("")}</div><p class="mbridge" id="mbridge"></p>`;
     list.before(box);
     list.setAttribute("role", "tabpanel");
     const tabs = [...box.querySelectorAll("[role=tab]")]; let token = 0;
     const show = t => { if (t === gTab) return; const my = ++token;
-      const swap = () => { if (my !== token) return; gTab = t; LIST = t === "goals" ? GOALS : EVERYDAY; renderMoments(); void list.offsetWidth; list.classList.remove("swap"); };
+      const swap = () => { if (my !== token) return; gTab = t; LIST = t === "goals" ? GOALS : EVERYDAY; glideK = 0; renderMoments(); void list.offsetWidth; list.classList.remove("swap"); };
       labelToggle(t); if (reduce.matches) { swap(); return; } list.classList.add("swap"); setTimeout(swap, 160); };
     tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
     box.querySelector(".mtabs").addEventListener("keydown", e => { const k = tabs.indexOf(document.activeElement), n = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[e.key];
@@ -253,9 +270,8 @@ let freq = "daily";
 const inr = n => "₹" + n.toLocaleString("en-IN");
 function durText(m) {
   const y = Math.floor(m / 12), r = m % 12, out = [];
-  if (lang === "hi") { if (y) out.push(`${y} साल`); if (r) out.push(`${r} ${r === 1 ? "महीना" : "महीने"}`); }
-  else { if (y) out.push(`${y} ${y === 1 ? "year" : "years"}`); if (r) out.push(`${r} ${r === 1 ? "month" : "months"}`); }
-  return out.join(" ");
+  const w = T().sections, ys = y && count(w.years, y), ms = r && count(w.months, r);
+  return ys && ms ? fill(w.yearsMonths, { years: ys, months: ms }) : ys || ms;
 }
 function updateCalc() {
   const amt = $("c-amt"), dur = $("c-dur"); if (!amt) return;
@@ -265,7 +281,7 @@ function updateCalc() {
   $("c-amt-v").textContent = inr(a);
   $("c-dur-v").textContent = durText(m);
   $("c-total").textContent = inr(n * a);
-  $("c-sub").textContent = lang === "hi" ? `${inr(a)} की ${n.toLocaleString("en-IN")} ${n === 1 ? "किस्त" : "किस्तें"}` : `${n.toLocaleString("en-IN")} ${n === 1 ? "payment" : "payments"} of ${inr(a)}`;
+  $("c-sub").textContent = count(T().sections.payments, n, { n: n.toLocaleString("en-IN"), amount: inr(a) });
 }
 function initCalc() {
   const segs = document.querySelectorAll(".seg button");
@@ -322,17 +338,17 @@ function initAnchors() {
 
 /* ---------- the API each page calls ---------- */
 function setLang(l) {
-  lang = l === "hi" ? "hi" : "en";
-  document.querySelectorAll("[data-t]").forEach(el => { const t = STR[lang][el.dataset.t]; if (t != null) el.textContent = t; });
+  lang = RupyonLang.has(l) ? l : "en";
+  const w = T().sections, g = goalsMode ? T().goals.sec : null;
+  document.querySelectorAll("[data-t]").forEach(el => { const k = el.dataset.t, t = g && GKEY[k] ? g[GKEY[k]] : w[k]; if (t != null) el.textContent = t; });
   renderMoments(); updateCalc();
 }
 function init(opts = {}) {
   if (started) return; started = true;
   fan = !!opts.fan;
-  if (opts.moments === "goals") { goalsMode = true; fan = false; LIST = GOALS; Object.keys(GSTR).forEach(l => ["mLabel", "mTitle", "mSub"].forEach(k => { STR[l][k] = GSTR[l][k]; }));
-    const list = $("moment-list"); if (list) { list.classList.add("moments--goals"); list.setAttribute("aria-label", "Goals"); } }
-  try { if (localStorage.getItem("rupyon-lang") === "hi") lang = "hi"; } catch (e) {}
-  if (opts.lang === "en" || opts.lang === "hi") lang = opts.lang;
+  if (opts.moments === "goals") { goalsMode = true; fan = false; LIST = EVERYDAY;
+    const list = $("moment-list"); if (list) { list.classList.add("moments--goals"); list.setAttribute("aria-label", "Everyday needs and big goals"); } }
+  lang = RupyonLang.code;
   document.querySelectorAll(".sec-head").forEach(h => rv(h.children));
   rv(document.querySelectorAll("#language .lang"));
   rv(document.querySelectorAll("#start .sec-in > *:not(.sec-head)"));
@@ -340,5 +356,5 @@ function init(opts = {}) {
   setLang(lang);
   watchNav(); addEventListener("resize", watchNav);
 }
-return { init, setLang, goTo, has, goals: GOALS, get lang() { return lang; } };
+return { init, setLang, goTo, has, goals: GOALS, words: { fill, count, month }, get lang() { return lang; } };
 })();
